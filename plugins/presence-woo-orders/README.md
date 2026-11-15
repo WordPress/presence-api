@@ -6,7 +6,7 @@ WooCommerce already locks an order while someone edits it. With HPOS on, though,
 
 The plugin adds two things to an order's edit screen, for anyone who can edit orders:
 
-- **Who else is on the order.** "Also on this order: Sam Manager", with HPOS on or off.
+- **Who else is on the order.** Their avatars beside the "Edit order" heading, with their names on hover and for screen readers, with HPOS on or off.
 - **A warning when the order changes.** With HPOS on, any save of the order, such as a status change from the Orders list, marks the open order's screen stale, and Presence API's notice names who saved it.
 
 ## Playground
@@ -31,6 +31,6 @@ It calls only these Presence API functions and filters:
 | `wp_presence_bump_screen_revision()` | Marking that key stale on `woocommerce_update_order` |
 | `wp_presence_exchange()` | Joining the order's room, `wc/order:{id}`, and reading who else is in it |
 
-The room follows [Custom rooms](../../README.md#custom-rooms): the order screen sends its own Heartbeat key, `presence-woo-orders`, and the handler checks `edit_shop_orders` before it joins. Names are set as text, and a closed tab drops off the list once its row expires.
+The room follows [Custom rooms](../../README.md#custom-rooms): the order screen sends its own Heartbeat key, `presence-woo-orders`, and the handler checks `edit_shop_orders` before it joins. Names and avatar URLs are set as text and attributes, never as HTML, and a closed tab drops off the list once its row expires.
 
 With HPOS off, the order screen is `post.php`, so the screen key and the warning are Presence API's own, and only the room is added.

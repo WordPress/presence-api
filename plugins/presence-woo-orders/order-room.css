@@ -1,0 +1,24 @@
+/**
+ * Avatars of the others on an order, beside the order screen's heading.
+ *
+ * @package Presence_Woo_Orders
+ */
+
+.presence-woo-orders-avatars {
+	display: inline-flex;
+	margin-left: 8px;
+	vertical-align: middle;
+}
+
+.presence-woo-orders-avatars[hidden] {
+	display: none;
+}
+
+.presence-woo-orders-avatars img {
+	border: 2px solid #f0f0f1;
+	border-radius: 50%;
+}
+
+.presence-woo-orders-avatars img + img {
+	margin-left: -6px;
+}

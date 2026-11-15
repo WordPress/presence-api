@@ -40,6 +40,7 @@ function wp_presence_woo_orders_enqueue_order_room() {
 		true
 	);
 	wp_set_script_translations( 'presence-woo-orders-room', 'presence-woo-orders' );
+	wp_enqueue_style( 'presence-woo-orders-room', plugins_url( 'order-room.css', __FILE__ ), array(), WP_PRESENCE_VERSION );
 	wp_add_inline_script(
 		'presence-woo-orders-room',
 		sprintf( 'window.presenceWooOrdersRoom = %s;', wp_json_encode( array( 'orderId' => $order_id ) ) ),
@@ -48,7 +49,7 @@ function wp_presence_woo_orders_enqueue_order_room() {
 }
 
 /**
- * Joins the order's room on each Heartbeat tick and answers with who else is in it.
+ * Joins the order's room on each Heartbeat tick and answers with who else is in it, by name and avatar.
  *
  * @param array $response The Heartbeat response.
  * @param array $data     The data the screen sent.
@@ -74,7 +75,10 @@ function wp_presence_woo_orders_heartbeat_received( $response, $data ) {
 	$response['presence-woo-orders'] = array();
 	foreach ( $entries as $entry ) {
 		if ( (int) $entry->user_id !== $user_id ) {
-			$response['presence-woo-orders'][] = get_the_author_meta( 'display_name', $entry->user_id );
+			$response['presence-woo-orders'][] = array(
+				'name'   => get_the_author_meta( 'display_name', $entry->user_id ),
+				'avatar' => (string) get_avatar_url( $entry->user_id, array( 'size' => 48 ) ),
+			);
 		}
 	}
 

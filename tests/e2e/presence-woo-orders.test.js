@@ -159,21 +159,31 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 		const manager = managerContext.pages()[ 0 ];
 		await openOrder( manager, orderId );
 
-		const viewers = '.presence-woo-orders-viewers';
+		// The names are in the status text, and on each avatar as its tooltip.
+		const status = '.presence-woo-orders-viewers [role="status"]';
+		const avatar = '.presence-woo-orders-avatars img';
 		await Promise.all( [
-			expect( manager.locator( viewers ) ).toHaveText(
+			expect( manager.locator( status ) ).toHaveText(
 				'Also on this order: admin',
 				{ timeout: 8000 }
 			),
 			manager.evaluate( () => wp.heartbeat.connectNow() ),
 		] );
+		await expect( manager.locator( avatar ) ).toHaveAttribute(
+			'title',
+			'admin'
+		);
 		await Promise.all( [
-			expect( page.locator( viewers ) ).toHaveText(
+			expect( page.locator( status ) ).toHaveText(
 				`Also on this order: ${ MANAGER.displayName }`,
 				{ timeout: 8000 }
 			),
 			page.evaluate( () => wp.heartbeat.connectNow() ),
 		] );
+		await expect( page.locator( avatar ) ).toHaveAttribute(
+			'title',
+			MANAGER.displayName
+		);
 
 		await managerContext.close();
 	} );

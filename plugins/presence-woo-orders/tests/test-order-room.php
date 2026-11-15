@@ -65,12 +65,24 @@ class WP_Test_Presence_Woo_Orders_Order_Room extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * Returns the names in a Heartbeat response.
+	 *
+	 * @param array $response The Heartbeat response.
+	 * @return string[] The names.
+	 */
+	private function names( $response ) {
+		return wp_list_pluck( $response['presence-woo-orders'], 'name' );
+	}
+
+	/**
 	 * Enqueues the room's script against an empty queue, since wp_scripts() outlives each test.
 	 */
 	private function enqueue() {
 		wp_deregister_script( 'presence-woo-orders-room' );
+		wp_deregister_style( 'presence-woo-orders-room' );
 		wp_scripts()->queue = array();
 		wp_scripts()->done  = array();
+		wp_styles()->queue  = array();
 
 		wp_presence_woo_orders_enqueue_order_room();
 	}
@@ -80,8 +92,19 @@ class WP_Test_Presence_Woo_Orders_Order_Room extends WP_Presence_UnitTestCase {
 	 */
 	public function test_each_person_on_an_order_sees_the_other() {
 		$this->assertSame( array(), $this->tick( self::$first_id, 72 )['presence-woo-orders'] );
-		$this->assertSame( array( 'Ada Admin' ), $this->tick( self::$second_id, 72 )['presence-woo-orders'] );
-		$this->assertSame( array( 'Sam Manager' ), $this->tick( self::$first_id, 72 )['presence-woo-orders'] );
+		$this->assertSame( array( 'Ada Admin' ), $this->names( $this->tick( self::$second_id, 72 ) ) );
+		$this->assertSame( array( 'Sam Manager' ), $this->names( $this->tick( self::$first_id, 72 ) ) );
+	}
+
+	/**
+	 * @covers ::wp_presence_woo_orders_heartbeat_received
+	 */
+	public function test_answers_with_each_persons_avatar() {
+		$this->tick( self::$second_id, 72 );
+
+		$people = $this->tick( self::$first_id, 72 )['presence-woo-orders'];
+
+		$this->assertSame( get_avatar_url( self::$second_id, array( 'size' => 48 ) ), $people[0]['avatar'] );
 	}
 
 	/**
@@ -171,6 +194,7 @@ class WP_Test_Presence_Woo_Orders_Order_Room extends WP_Presence_UnitTestCase {
 		$this->enqueue();
 
 		$this->assertTrue( wp_script_is( 'presence-woo-orders-room', 'enqueued' ) );
+		$this->assertTrue( wp_style_is( 'presence-woo-orders-room', 'enqueued' ) );
 		$this->assertStringContainsString( '"orderId":72', implode( '', wp_scripts()->get_data( 'presence-woo-orders-room', 'before' ) ) );
 	}
 
