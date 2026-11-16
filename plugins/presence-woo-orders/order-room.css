@@ -1,11 +1,16 @@
 /**
- * Avatars of the others on an order, beside the order screen's heading.
+ * Who else is on an order, beside the order screen's heading.
  *
  * @package Presence_Woo_Orders
  */
 
 .presence-woo-orders-avatars {
 	display: inline-flex;
+	position: relative;
+
+	/* Core lifts .page-title-action as much, so they line up with it. */
+	top: -3px;
+	align-items: center;
 	margin-left: 8px;
 	vertical-align: middle;
 }
@@ -14,11 +19,22 @@
 	display: none;
 }
 
-.presence-woo-orders-avatars img {
+.presence-woo-orders-faces {
+	display: inline-flex;
+}
+
+/* Each ring takes the person's color, set inline, as the block editor does. */
+.presence-woo-orders-faces img {
 	border: 2px solid #f0f0f1;
 	border-radius: 50%;
 }
 
-.presence-woo-orders-avatars img + img {
+.presence-woo-orders-faces img + img {
 	margin-left: -6px;
+}
+
+.presence-woo-orders-names {
+	margin-left: 6px;
+	color: #50575e;
+	font-size: 13px;
 }

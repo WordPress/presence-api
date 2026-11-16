@@ -2,8 +2,8 @@
  * Order room client.
  *
  * Joins the open order's presence room on every Heartbeat tick, for the order
- * read from `window.presenceWooOrdersRoom`, and shows who else has it open as
- * avatars beside the screen's heading.
+ * read from `window.presenceWooOrdersRoom`, and shows who else has it open
+ * beside the screen's heading: their avatars, and the first name with a count.
  *
  * @param {jQuery} $ The jQuery instance.
  * @package Presence_Woo_Orders
@@ -18,12 +18,15 @@
 		return;
 	}
 
-	const { __, sprintf } = wp.i18n;
+	const { __, _n, sprintf } = wp.i18n;
 
-	// The avatars are for sight; screen readers hear the names from the status text instead.
+	// The avatars and label are for sight; screen readers hear every name from the status text instead.
 	const viewers = $(
 		'<span class="presence-woo-orders-viewers">' +
-			'<span class="presence-woo-orders-avatars" aria-hidden="true" hidden></span>' +
+			'<span class="presence-woo-orders-avatars" aria-hidden="true" hidden>' +
+			'<span class="presence-woo-orders-faces"></span>' +
+			'<span class="presence-woo-orders-names"></span>' +
+			'</span>' +
 			'<span class="screen-reader-text" role="status"></span>' +
 			'</span>'
 	);
@@ -60,8 +63,10 @@
 			}
 			shown = names;
 
-			const avatars = viewers.find( '.presence-woo-orders-avatars' );
-			avatars.empty().prop( 'hidden', ! people.length );
+			const faces = viewers.find( '.presence-woo-orders-faces' ).empty();
+			viewers
+				.find( '.presence-woo-orders-avatars' )
+				.prop( 'hidden', ! people.length );
 			people.forEach( ( person ) => {
 				$( '<img>' )
 					.attr( {
@@ -71,8 +76,27 @@
 						width: 24,
 						height: 24,
 					} )
-					.appendTo( avatars );
+					.css( 'border-color', person.color )
+					.appendTo( faces );
 			} );
+
+			let label = '';
+			if ( people.length > 1 ) {
+				label = sprintf(
+					/* translators: 1: Name of someone who also has the order open. 2: How many others do. */
+					_n(
+						'%1$s and %2$d other',
+						'%1$s and %2$d others',
+						people.length - 1,
+						'presence-woo-orders'
+					),
+					people[ 0 ].name,
+					people.length - 1
+				);
+			} else if ( people.length ) {
+				label = people[ 0 ].name;
+			}
+			viewers.find( '.presence-woo-orders-names' ).text( label );
 
 			viewers.find( '[role="status"]' ).text(
 				people.length

@@ -159,9 +159,10 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 		const manager = managerContext.pages()[ 0 ];
 		await openOrder( manager, orderId );
 
-		// The names are in the status text, and on each avatar as its tooltip.
+		// The names are in the status text, beside the avatars, and on each avatar as its tooltip.
 		const status = '.presence-woo-orders-viewers [role="status"]';
 		const avatar = '.presence-woo-orders-avatars img';
+		const names = '.presence-woo-orders-names';
 		await Promise.all( [
 			expect( manager.locator( status ) ).toHaveText(
 				'Also on this order: admin',
@@ -173,6 +174,7 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 			'title',
 			'admin'
 		);
+		await expect( manager.locator( names ) ).toHaveText( 'admin' );
 		await Promise.all( [
 			expect( page.locator( status ) ).toHaveText(
 				`Also on this order: ${ MANAGER.displayName }`,
@@ -184,6 +186,7 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 			'title',
 			MANAGER.displayName
 		);
+		await expect( page.locator( names ) ).toHaveText( MANAGER.displayName );
 
 		await managerContext.close();
 	} );

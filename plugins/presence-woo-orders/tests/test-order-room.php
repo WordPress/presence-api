@@ -99,12 +99,13 @@ class WP_Test_Presence_Woo_Orders_Order_Room extends WP_Presence_UnitTestCase {
 	/**
 	 * @covers ::wp_presence_woo_orders_heartbeat_received
 	 */
-	public function test_answers_with_each_persons_avatar() {
+	public function test_answers_with_each_persons_avatar_and_color() {
 		$this->tick( self::$second_id, 72 );
 
 		$people = $this->tick( self::$first_id, 72 )['presence-woo-orders'];
 
 		$this->assertSame( get_avatar_url( self::$second_id, array( 'size' => 48 ) ), $people[0]['avatar'] );
+		$this->assertSame( wp_presence_get_user_color( self::$second_id ), $people[0]['color'] );
 	}
 
 	/**

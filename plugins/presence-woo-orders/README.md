@@ -6,7 +6,7 @@ WooCommerce already locks an order while someone edits it. With HPOS on, though,
 
 The plugin adds two things to an order's edit screen, for anyone who can edit orders:
 
-- **Who else is on the order.** Their avatars beside the "Edit order" heading, with their names on hover and for screen readers, with HPOS on or off.
+- **Who else is on the order.** Beside the "Edit order" heading, their avatars ringed in each person's color and a name, like "Sam Manager" or "Sam Manager and 2 others", with HPOS on or off. Every name shows on hover and is read out to screen readers.
 - **A warning when the order changes.** With HPOS on, any save of the order, such as a status change from the Orders list, marks the open order's screen stale, and Presence API's notice names who saved it.
 
 ## Playground
