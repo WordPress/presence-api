@@ -6,7 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // A classic script, so each load runs a fresh copy the way a <script> tag does.
 const PRESENCE_PING = readFileSync(
@@ -16,6 +16,7 @@ const PRESENCE_PING = readFileSync(
 
 let listeners;
 let coordinatorOptions;
+let added = [];
 
 /**
  * Builds the slice of wp.hooks presence-ping.js uses.
@@ -138,7 +139,24 @@ function addRequestSurface( hooks, ask ) {
 }
 
 describe( 'live surfaces', () => {
+	beforeEach( () => {
+		for ( const target of [ window, document ] ) {
+			const addEventListener = target.addEventListener.bind( target );
+			vi.spyOn( target, 'addEventListener' ).mockImplementation(
+				( type, handler, options ) => {
+					added.push( [ target, type, handler ] );
+					addEventListener( type, handler, options );
+				}
+			);
+		}
+	} );
+
 	afterEach( () => {
+		// Drops each load's page listeners, or a later pagehide reaches every earlier copy of the script.
+		added.forEach( ( [ target, type, handler ] ) =>
+			target.removeEventListener( type, handler )
+		);
+		added = [];
 		vi.restoreAllMocks();
 		vi.unstubAllGlobals();
 		document.body.innerHTML = '';

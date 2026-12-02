@@ -104,12 +104,12 @@ class WP_Test_Presence_Screen_Revisions extends WP_UnitTestCase {
 	public function test_updated_option_bumps_when_option_page_present() {
 		wp_set_current_user( self::$admin_id );
 		set_current_screen( 'options-general' );
-		$_POST['option_page'] = 'general';
+		$_POST['option_page'] = 'presence-bump-group';
 
 		$before = time();
 		update_option( 'blogname', 'New Title ' . wp_generate_password( 6, false ) );
 
-		$entry = wp_presence_get_screen_revision( 'options/general' );
+		$entry = wp_presence_get_screen_revision( 'options/presence-bump-group' );
 		$this->assertNotNull( $entry );
 		$this->assertGreaterThanOrEqual( $before, (int) $entry['rev'] );
 	}
@@ -193,7 +193,13 @@ class WP_Test_Presence_Screen_Revisions extends WP_UnitTestCase {
 		wp_set_current_user( self::$admin_id );
 		set_current_screen( 'post' );
 
-		$post_id = self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		// Backdated, since post_modified_gmt has second granularity and the update must land in a later second.
+		$post_id = self::factory()->post->create(
+			array(
+				'post_status'   => 'publish',
+				'post_date_gmt' => gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS ),
+			)
+		);
 
 		// Posts store no revision of their own — this reads core's own
 		// post_modified_gmt, which every post has from the moment it's
@@ -206,8 +212,6 @@ class WP_Test_Presence_Screen_Revisions extends WP_UnitTestCase {
 		// wp_update_post() directly, so set it the way that flow would to
 		// test our read of it.
 		update_post_meta( $post_id, '_edit_last', self::$admin_id );
-
-		sleep( 1 ); // post_modified_gmt has second granularity.
 
 		wp_update_post(
 			array(
@@ -922,13 +926,13 @@ class WP_Test_Presence_Screen_Revisions extends WP_UnitTestCase {
 		wp_set_current_user( self::$admin_id );
 		set_current_screen( 'options-reading' );
 
-		$_POST['option_page'] = 'reading';
+		$_POST['option_page'] = 'presence-once-group';
 
 		wp_presence_on_updated_option( 'blogname' );
-		$first = wp_presence_get_screen_revision( 'options/reading' );
+		$first = wp_presence_get_screen_revision( 'options/presence-once-group' );
 
 		wp_presence_on_updated_option( 'blogdescription' );
-		$second = wp_presence_get_screen_revision( 'options/reading' );
+		$second = wp_presence_get_screen_revision( 'options/presence-once-group' );
 
 		$this->assertSame( $first, $second );
 	}

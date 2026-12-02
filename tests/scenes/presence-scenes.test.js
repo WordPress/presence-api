@@ -105,6 +105,8 @@ test.describe.serial( 'Presence Scenes', () => {
 			let step = 0;
 			let shots = Promise.resolve();
 			let output = '';
+			// Decoded as one stream, or a ✓ split across two chunks never matches.
+			run.stdout.setEncoding( 'utf8' );
 			run.stdout.on( 'data', ( chunk ) => {
 				const lines = ( output + chunk ).split( '\n' );
 				output = lines.pop();
