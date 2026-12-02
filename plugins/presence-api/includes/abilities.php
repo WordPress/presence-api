@@ -118,7 +118,7 @@ if ( ! function_exists( 'wp_presence_register_abilities' ) ) {
 
 if ( ! function_exists( 'wp_presence_get_room_for_ability' ) ) {
 	/**
-	 * Returns a room's entries through the REST route, so an ability shows only what the route would.
+	 * Returns every entry in a room, page by page through the REST route, so an ability shows only what the route would.
 	 *
 	 * @access private
 	 *
@@ -128,15 +128,24 @@ if ( ! function_exists( 'wp_presence_get_room_for_ability' ) ) {
 	 * @return array|WP_Error The room's entries, or the route's error.
 	 */
 	function wp_presence_get_room_for_ability( $room ) {
-		$request = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
-		$request->set_param( 'room', $room );
+		$entries = array();
+		$page    = 1;
 
-		$response = rest_do_request( $request );
+		do {
+			$request = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
+			$request->set_param( 'room', $room );
+			$request->set_param( 'page', $page );
 
-		if ( $response->is_error() ) {
-			return $response->as_error();
-		}
+			$response = rest_do_request( $request );
 
-		return $response->get_data();
+			if ( $response->is_error() ) {
+				return $response->as_error();
+			}
+
+			$entries = array_merge( $entries, $response->get_data() );
+			$pages   = (int) $response->get_headers()['X-WP-TotalPages'];
+		} while ( $page++ < $pages );
+
+		return $entries;
 	}
 }

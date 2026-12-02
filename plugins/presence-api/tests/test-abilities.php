@@ -71,4 +71,19 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 		$this->assertCount( 1, $entries );
 		$this->assertSame( array(), $entries[0]['data'] );
 	}
+
+	/**
+	 * @covers ::wp_presence_get_room_for_ability
+	 */
+	public function test_the_room_ability_returns_more_than_one_page() {
+		$room = wp_presence_post_room( self::$post_id );
+		for ( $i = 0; $i < 101; $i++ ) {
+			wp_set_presence( $room, 'editor-' . $i, array(), array( 'user_id' => self::$editor_2_id ) );
+		}
+		wp_set_current_user( self::$editor_id );
+
+		$entries = wp_get_ability( 'presence-api/get-room-presence' )->execute( array( 'room' => $room ) );
+
+		$this->assertCount( 101, $entries );
+	}
 }

@@ -18,6 +18,8 @@ flowchart TB
 
 `wp_get_presence( $room )` returns the room's unexpired rows, leaving out reserved ones. Within one request, a room is read once and served from memory until the table changes.
 
+An agent with no PHP access reads the same rows, limited to what the REST route shows it, through the `presence-api/get-post-presence` and `presence-api/get-room-presence` abilities.
+
 ## Knowing when to read again
 
 `wp_get_presence_room_versions()` returns each room's version, and `wp_get_presence_room_next_expiry()` the time its next row expires. Code can also listen for these actions:
