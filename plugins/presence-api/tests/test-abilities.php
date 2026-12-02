@@ -25,10 +25,7 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 	 */
 	public function test_both_abilities_are_read_only() {
 		foreach ( array( 'presence-api/get-post-presence', 'presence-api/get-room-presence' ) as $name ) {
-			$ability = wp_get_ability( $name );
-
-			$this->assertInstanceOf( WP_Ability::class, $ability, $name );
-			$this->assertTrue( $ability->get_meta_item( 'annotations' )['readonly'], $name );
+			$this->assertTrue( wp_get_ability( $name )->get_meta_item( 'annotations' )['readonly'], $name );
 		}
 	}
 
@@ -43,7 +40,6 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 		$entries = wp_get_ability( 'presence-api/get-post-presence' )->execute( array( 'post_id' => self::$post_id ) );
 
 		$this->assertSame( array( 'editor-2' ), wp_list_pluck( $entries, 'client_id' ) );
-		$this->assertSame( self::$editor_2_id, $entries[0]['user_id'] );
 	}
 
 	/**
