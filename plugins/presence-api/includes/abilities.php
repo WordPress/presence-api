@@ -50,6 +50,7 @@ if ( ! function_exists( 'wp_presence_register_abilities' ) ) {
 				'idempotent'  => true,
 			),
 			'public'       => true,
+			// WordPress 7.0 predates `public`, so the REST flag is set as well.
 			'show_in_rest' => true,
 		);
 
