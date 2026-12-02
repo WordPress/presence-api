@@ -25,18 +25,6 @@ class WP_Test_Presence_Cron extends WP_UnitTestCase {
 	/**
 	 * @covers ::wp_presence_cron_schedules
 	 */
-	public function test_cron_schedules_adds_every_minute_interval() {
-		$schedules = wp_presence_cron_schedules( array() );
-
-		$this->assertArrayHasKey( 'wp_presence_every_minute', $schedules );
-		$this->assertSame( 60, $schedules['wp_presence_every_minute']['interval'] );
-		$this->assertArrayHasKey( 'display', $schedules['wp_presence_every_minute'] );
-		$this->assertNotEmpty( $schedules['wp_presence_every_minute']['display'], 'The interval should have a display string.' );
-	}
-
-	/**
-	 * @covers ::wp_presence_cron_schedules
-	 */
 	public function test_cron_schedules_preserves_existing_schedules() {
 		$existing = array(
 			'hourly' => array(
@@ -63,6 +51,7 @@ class WP_Test_Presence_Cron extends WP_UnitTestCase {
 
 		$this->assertArrayHasKey( 'wp_presence_every_minute', $schedules, 'The filter should register the interval.' );
 		$this->assertSame( 60, $schedules['wp_presence_every_minute']['interval'] );
+		$this->assertNotEmpty( $schedules['wp_presence_every_minute']['display'], 'The interval should have a display string.' );
 	}
 
 	/**

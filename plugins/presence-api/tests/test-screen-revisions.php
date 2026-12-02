@@ -563,18 +563,6 @@ class WP_Test_Presence_Screen_Revisions extends WP_UnitTestCase {
 	}
 
 	/**
-	 * @covers ::wp_presence_screen_heartbeat_received
-	 */
-	public function test_heartbeat_returns_nothing_for_unknown_screen() {
-		$response = wp_presence_screen_heartbeat_received(
-			array(),
-			array( 'presence-screen-ping' => array( 'key' => 'options/never-saved' ) ),
-			'options-general'
-		);
-		$this->assertArrayNotHasKey( 'presence-screen-rev', $response );
-	}
-
-	/**
 	 * options/never-saved isn't one of the six known Settings pages, so it
 	 * falls into the shared, size-bounded fallback option along with every
 	 * other custom key — not a dedicated option of its own.

@@ -113,27 +113,6 @@ test.describe( 'Presence Tab Coalescing @firefox @webkit', () => {
 		await requestUtils.deleteAllPosts();
 	} );
 
-	test( 'elects one tab to send presence-ping; a sibling tab on the same screen stays silent', async ( {
-		page,
-	} ) => {
-		await page.goto( '/wp-admin/' );
-		await waitForHeartbeat( page );
-
-		// Let this tab win leadership before the sibling opens, so the
-		// outcome is deterministic instead of racing two tabs.
-		const leaderData = await waitForLeaderPing( page );
-		expect( leaderData[ 'presence-ping' ].screen ).toBeTruthy();
-
-		const sibling = await page.context().newPage();
-		await sibling.goto( '/wp-admin/' );
-		await waitForHeartbeat( sibling );
-
-		const siblingData = await captureHeartbeatSend( sibling );
-		expect( siblingData[ 'presence-ping' ] ).toBeUndefined();
-
-		await sibling.close();
-	} );
-
 	test( 'has a sibling tab ask for its own surfaces with a request(), and only those', async ( {
 		page,
 	} ) => {

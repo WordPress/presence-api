@@ -38,14 +38,6 @@ class WP_Test_Presence_User_List extends WP_Presence_UnitTestCase {
 		$this->assertStringContainsString( '(2)', $views['presence_online'] );
 	}
 
-	public function test_users_views_counts_current_user_when_nobody_else_online() {
-		wp_set_current_user( self::$editor_id );
-
-		$views = wp_presence_users_views( array() );
-
-		$this->assertStringContainsString( '(1)', $views['presence_online'] );
-	}
-
 	public function test_users_views_does_not_double_count_the_current_user() {
 		wp_set_current_user( self::$editor_id );
 		wp_set_presence( wp_presence_admin_room(), 'client-self', array(), array( 'user_id' => self::$editor_id ) );

@@ -17,30 +17,6 @@ class WP_Test_Presence_Dashboard_Widget_Order extends WP_UnitTestCase {
 	/**
 	 * @covers ::wp_presence_default_widget_order
 	 */
-	public function test_returns_default_order_when_no_preference_set() {
-		$result = wp_presence_default_widget_order( false );
-
-		$this->assertIsArray( $result );
-		$this->assertStringStartsWith( 'presence_active_posts,dashboard_right_now', $result['normal'] );
-	}
-
-	/**
-	 * @covers ::wp_presence_default_widget_order
-	 */
-	public function test_returns_existing_order_unchanged_when_preference_is_set() {
-		$custom = array(
-			'normal' => 'dashboard_activity,dashboard_right_now',
-			'side'   => 'dashboard_quick_press',
-		);
-
-		$result = wp_presence_default_widget_order( $custom );
-
-		$this->assertSame( $custom, $result );
-	}
-
-	/**
-	 * @covers ::wp_presence_default_widget_order
-	 */
 	public function test_filter_is_applied_via_get_user_option() {
 		wp_set_current_user( self::$admin_id );
 

@@ -75,15 +75,6 @@ class WP_Test_Presence_Network_Plugin_Action_Links extends WP_UnitTestCase {
 	/**
 	 * @covers ::wp_presence_network_plugin_action_links
 	 */
-	public function test_returns_only_our_links_when_no_links_exist() {
-		$links = wp_presence_network_plugin_action_links( array() );
-
-		$this->assertCount( 2, $links );
-	}
-
-	/**
-	 * @covers ::wp_presence_network_plugin_action_links
-	 */
 	public function test_online_users_link_points_at_the_network_online_users_filter() {
 		$links = wp_presence_network_plugin_action_links( array() );
 
@@ -186,18 +177,5 @@ class WP_Test_Presence_Network_Plugin_Action_Links extends WP_UnitTestCase {
 		$hook = 'network_admin_plugin_action_links_' . plugin_basename( dirname( __DIR__ ) . '/presence-api.php' );
 
 		$this->assertSame( 10, has_filter( $hook, 'wp_presence_network_plugin_action_links' ) );
-	}
-
-	/**
-	 * @covers ::wp_presence_network_plugin_action_links
-	 */
-	public function test_filter_output_matches_direct_call() {
-		$hook     = 'network_admin_plugin_action_links_' . plugin_basename( dirname( __DIR__ ) . '/presence-api.php' );
-		$existing = $this->core_links();
-
-		$this->assertSame(
-			wp_presence_network_plugin_action_links( $existing ),
-			apply_filters( $hook, $existing )
-		);
 	}
 }

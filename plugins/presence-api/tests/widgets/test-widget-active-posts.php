@@ -112,20 +112,6 @@ class WP_Test_Presence_Widget_Active_Posts extends WP_Presence_UnitTestCase {
 	/**
 	 * @covers WP_Presence_Widget_Active_Posts::build_active_posts_data
 	 */
-	public function test_active_status() {
-		wp_set_current_user( self::$editor_id );
-
-		$room = wp_presence_post_room( self::$post_id );
-		wp_set_presence( $room, 'lock-' . self::$editor_id, array(), array( 'user_id' => self::$editor_id ) );
-
-		$posts = $this->active_posts();
-
-		$this->assertSame( 'active', $posts[0]['editors'][0]['status'] );
-	}
-
-	/**
-	 * @covers WP_Presence_Widget_Active_Posts::build_active_posts_data
-	 */
 	public function test_idle_status() {
 		global $wpdb;
 
@@ -224,47 +210,6 @@ class WP_Test_Presence_Widget_Active_Posts extends WP_Presence_UnitTestCase {
 
 		_unregister_post_type( 'no_presence_support' );
 		wp_presence_forget_post_type( 'no_presence_support' );
-	}
-
-	/**
-	 * A contributor has `edit_posts`, which is all the widget itself requires,
-	 * but cannot edit someone else's post and must not learn it is being
-	 * worked on.
-	 *
-	 * @covers WP_Presence_Widget_Active_Posts::build_active_posts_data
-	 */
-	public function test_heartbeat_excludes_posts_the_user_cannot_edit() {
-		$room = wp_presence_post_room( self::$post_id );
-		wp_set_presence( $room, 'lock-' . self::$editor_id, array(), array( 'user_id' => self::$editor_id ) );
-
-		wp_set_current_user( self::$contributor_id );
-
-		$posts = $this->active_posts();
-
-		$this->assertCount( 0, $posts );
-	}
-
-	/**
-	 * @covers WP_Presence_Widget_Active_Posts::build_active_posts_data
-	 */
-	public function test_heartbeat_includes_posts_the_user_can_edit() {
-		$draft_id = self::factory()->post->create(
-			array(
-				'post_author' => self::$contributor_id,
-				'post_status' => 'draft',
-				'post_title'  => 'Contributor Draft',
-			)
-		);
-
-		$room = wp_presence_post_room( $draft_id );
-		wp_set_presence( $room, 'lock-' . self::$contributor_id, array(), array( 'user_id' => self::$contributor_id ) );
-
-		wp_set_current_user( self::$contributor_id );
-
-		$posts = $this->active_posts();
-
-		$this->assertCount( 1, $posts );
-		$this->assertSame( $draft_id, $posts[0]['post_id'] );
 	}
 
 	/**

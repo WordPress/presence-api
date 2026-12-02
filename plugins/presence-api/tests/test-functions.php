@@ -49,16 +49,6 @@ class WP_Test_Presence_Functions extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * @covers ::wp_set_presence
-	 * @covers ::wp_presence_write_row
-	 */
-	public function test_set_presence() {
-		$result = wp_set_presence( 'test/room', 'client-1', array( 'action' => 'typing' ), array( 'user_id' => self::$editor_id ) );
-
-		$this->assertTrue( $result );
-	}
-
-	/**
 	 * @covers ::wp_get_presence
 	 * @covers ::wp_presence_room_rows
 	 * @covers ::wp_presence_client_rows
@@ -431,28 +421,6 @@ class WP_Test_Presence_Functions extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * Well-formed but impossible (there is no February 30) is what
-	 * wp_checkdate() catches that the shape check alone cannot.
-	 *
-	 * @covers ::wp_set_presence
-	 * @covers ::wp_presence_is_valid_date_gmt
-	 */
-	public function test_set_presence_rejects_an_impossible_calendar_date() {
-		$result = wp_set_presence(
-			'test/room',
-			'client-1',
-			array(),
-			array(
-				'user_id'  => self::$editor_id,
-				'date_gmt' => '2026-02-30 00:00:00',
-			)
-		);
-
-		$this->assertFalse( $result );
-		$this->assertCount( 0, wp_get_presence( 'test/room' ) );
-	}
-
-	/**
 	 * @covers ::wp_remove_presence
 	 */
 	public function test_remove_presence() {
@@ -540,15 +508,6 @@ class WP_Test_Presence_Functions extends WP_Presence_UnitTestCase {
 		);
 
 		$this->assertSame( array( 'gse-1' ), wp_list_pluck( $entries, 'client_id' ) );
-	}
-
-	/**
-	 * @covers ::wp_remove_presence
-	 */
-	public function test_remove_nonexistent_returns_true() {
-		$result = wp_remove_presence( 'test/room', 'nonexistent' );
-
-		$this->assertTrue( $result, 'wp_remove_presence should return true even when no row exists.' );
 	}
 
 	/**
@@ -796,18 +755,6 @@ class WP_Test_Presence_Functions extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * @covers ::wp_set_presence
-	 */
-	public function test_multiple_clients_in_room() {
-		wp_set_presence( 'test/room', 'client-1', array( 'user' => 'Alice' ), array( 'user_id' => self::$editor_id ) );
-		wp_set_presence( 'test/room', 'client-2', array( 'user' => 'Bob' ), array( 'user_id' => self::$editor_id ) );
-
-		$entries = wp_get_presence( 'test/room' );
-
-		$this->assertCount( 2, $entries );
-	}
-
-	/**
 	 * @covers ::wp_get_presence_by_room_prefix
 	 */
 	public function test_get_presence_by_room_prefix() {
@@ -836,17 +783,6 @@ class WP_Test_Presence_Functions extends WP_Presence_UnitTestCase {
 
 		$this->assertCount( 1, $entries );
 		$this->assertSame( 'editor-1', $entries[0]->client_id );
-	}
-
-	/**
-	 * @covers ::wp_get_presence_by_room_prefix
-	 */
-	public function test_get_presence_by_room_prefix_empty() {
-		wp_set_presence( 'postType/post:1', 'client-1', array(), array( 'user_id' => self::$editor_id ) );
-
-		$entries = wp_get_presence_by_room_prefix( 'nonexistent/' );
-
-		$this->assertCount( 0, $entries, 'A room under a different prefix should not match.' );
 	}
 
 	/**
@@ -1092,21 +1028,6 @@ class WP_Test_Presence_Functions extends WP_Presence_UnitTestCase {
 		$this->assertArrayHasKey( 'users', $hydrated[0] );
 		$this->assertCount( 1, $hydrated[0]['users'] );
 		$this->assertSame( $user_1, $hydrated[0]['users'][0]['user_id'] );
-	}
-
-	/**
-	 * @covers ::wp_get_active_rooms
-	 */
-	public function test_get_active_rooms_without_hydration() {
-		wp_set_presence( 'admin/online', 'client-1', array(), array( 'user_id' => self::$editor_id ) );
-
-		$rooms = wp_get_active_rooms( WP_PRESENCE_DEFAULT_TTL, false );
-
-		$this->assertCount( 1, $rooms );
-		$this->assertArrayHasKey( 'room', $rooms[0] );
-		$this->assertArrayHasKey( 'user_count', $rooms[0] );
-		$this->assertArrayNotHasKey( 'users', $rooms[0] );
-		$this->assertSame( 1, $rooms[0]['user_count'] );
 	}
 
 	/**

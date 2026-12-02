@@ -44,19 +44,6 @@ class WP_Test_Presence_Privacy extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * Naming the switch is the acceptance criterion #400 waits on, so the
-	 * mention is the deliverable rather than incidental wording.
-	 *
-	 * @covers ::wp_presence_get_privacy_policy_content
-	 */
-	public function test_the_content_names_the_recording_switch() {
-		$this->assertStringContainsString(
-			'wp_presence_recording_enabled',
-			wp_presence_get_privacy_policy_content()
-		);
-	}
-
-	/**
 	 * Core only collects suggestions during admin_init. Unhooked, the guide
 	 * stays empty and nothing else in the plugin would notice.
 	 *

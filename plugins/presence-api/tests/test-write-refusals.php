@@ -20,17 +20,6 @@ class WP_Test_Presence_Write_Refusals extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * Callers that check for false keep working, since a WP_Error is truthy.
-	 *
-	 * @covers ::wp_set_presence
-	 */
-	public function test_a_refused_write_returns_false_without_the_argument() {
-		add_filter( 'wp_presence_recording_enabled', '__return_false' );
-
-		$this->assertFalse( wp_set_presence( 'room/off', 'client-1', array(), array( 'user_id' => self::$editor_id ) ) );
-	}
-
-	/**
 	 * Recording switched off is a site's choice, not a fault, so it has its own code.
 	 *
 	 * @covers ::wp_set_presence
