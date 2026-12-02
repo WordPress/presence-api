@@ -81,6 +81,7 @@ require_once WP_PRESENCE_PLUGIN_DIR . 'includes/heartbeat.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/site-health.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/rest-api.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/rest-api/endpoints/class-wp-rest-presence-controller.php';
+require_once WP_PRESENCE_PLUGIN_DIR . 'includes/abilities.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/screen-revisions.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/avatar-stack.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/admin-bar.php';
