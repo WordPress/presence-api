@@ -20,8 +20,15 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 		self::$post_id       = $factory->post->create();
 	}
 
+	// Dropped after each test, as core's REST tests do, so this file is not the one that registers every route for the run.
+	public function tear_down() {
+		$GLOBALS['wp_rest_server'] = null;
+		parent::tear_down();
+	}
+
 	/**
 	 * @covers ::wp_presence_register_abilities
+	 * @covers ::wp_presence_register_ability_category
 	 */
 	public function test_both_abilities_are_read_only() {
 		foreach ( array( 'presence-api/get-post-presence', 'presence-api/get-room-presence' ) as $name ) {
@@ -56,6 +63,7 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 	/**
 	 * A caller who cannot list users sees no other user's screen, just as over REST.
 	 *
+	 * @covers ::wp_presence_register_abilities
 	 * @covers ::wp_presence_get_room_for_ability
 	 */
 	public function test_the_room_ability_hides_where_another_user_is() {
@@ -69,6 +77,7 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * @covers ::wp_presence_register_abilities
 	 * @covers ::wp_presence_get_room_for_ability
 	 */
 	public function test_the_room_ability_returns_more_than_one_page() {
