@@ -58,7 +58,7 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * The REST route blanks another user's screen for a caller who cannot list users, and the ability must too.
+	 * A caller who cannot list users sees no other user's screen, just as over REST.
 	 *
 	 * @covers ::wp_presence_get_room_for_ability
 	 */

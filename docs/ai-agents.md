@@ -22,7 +22,7 @@ sequenceDiagram
 - `wp_presence_is_agent_user( $user_id )` decides who is an agent. It is a filter, `false` by default, and the plugin answers it with `wpai_is_agent_user()` when that function exists.
 - A save by a person writes nothing. Neither does saving an auto-draft or trashing a post.
 - The admin bar and Active Posts label the agent, and the Editors column names it in its avatar's tooltip. The editor count behind `wp_presence_collaboration_started` leaves it out.
-- To see who is in a post before saving it, an agent calls the read-only `presence-api/get-post-presence` ability, which returns what the REST route would show that user.
+- To check who is in a post before saving, an agent calls the read-only `presence-api/get-post-presence` ability.
 - To appear before its first save, or to stay present between saves, an agent writes its own row with a short `expires_in` and renews it. See [Agents](https://github.com/WordPress/presence-api#agents) in the README.
 
 <sub>Source: [`presence.php`](https://github.com/WordPress/presence-api/blob/main/plugins/presence-api/includes/presence.php)</sub>

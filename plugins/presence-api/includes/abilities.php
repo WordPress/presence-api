@@ -119,7 +119,7 @@ if ( ! function_exists( 'wp_presence_register_abilities' ) ) {
 
 if ( ! function_exists( 'wp_presence_get_room_for_ability' ) ) {
 	/**
-	 * Returns every entry in a room, page by page through the REST route, so an ability shows only what the route would.
+	 * Returns every page of a room from the REST route, so an ability shows only what the route would.
 	 *
 	 * @access private
 	 *
