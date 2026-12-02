@@ -260,6 +260,7 @@ async function film( name ) {
 	const H = ADMIN + ( shot.dbHeight || 270 ) + 2;
 	const browser = await chromium.launch();
 	const people = [];
+	let sceneRun;
 
 	const login = async ( context, user, password ) => {
 		const page = await context.newPage();
@@ -504,35 +505,59 @@ async function film( name ) {
 							.catch( () => false ),
 					options
 				),
-			scene: ( scene ) =>
-				new Promise( ( resolve ) =>
-					spawn(
-						'npx',
-						[
-							'wp-env',
-							'run',
-							'cli',
-							'wp',
-							'presence',
-							'scene',
-							'run',
-							scene,
-						],
-						{ stdio: 'ignore' }
-					).on( 'exit', resolve )
-				),
-			// A list only shows a post that existed when it loaded, so it reloads once the post does.
-			reloadWhenPost: async ( title ) => {
-				while (
-					! wp(
-						'post',
-						'list',
-						`--title=${ title }`,
-						'--post_status=any',
-						'--format=ids'
+			scene: ( scene ) => {
+				const child = spawn(
+					'npx',
+					[
+						'wp-env',
+						'run',
+						'cli',
+						'wp',
+						'presence',
+						'scene',
+						'run',
+						scene,
+					],
+					{ stdio: [ 'ignore', 'ignore', 'pipe' ] }
+				);
+				let stderr = '';
+				child.stderr.on( 'data', ( chunk ) => ( stderr += chunk ) );
+				sceneRun = new Promise( ( resolve, reject ) =>
+					child.on( 'exit', ( code ) =>
+						code === 0
+							? resolve()
+							: reject(
+									new Error(
+										`Scene ${ scene } exited with ${ code }: ${ stderr }`
+									)
+								)
 					)
-				) {
-					await sleep( 200 );
+				);
+				sceneRun.catch( () => {} );
+				return sceneRun;
+			},
+			// A list only shows a post that existed when it loaded, so it reloads once the post does, asking the admin screen rather than wp-env, since two wp-env processes at once can corrupt its cache.
+			reloadWhenPost: async ( title, { within = 60000 } = {} ) => {
+				const until = Date.now() + within;
+				const row = new RegExp( `class="row-title"[^>]*>${ title }<` );
+				const hasPost = async () =>
+					row.test(
+						await (
+							await page.request.get(
+								`${ BASE }/wp-admin/edit.php?post_status=all&s=${ encodeURIComponent( title ) }`
+							)
+						).text()
+					);
+				while ( ! ( await hasPost() ) ) {
+					if ( Date.now() > until ) {
+						throw new Error(
+							`No post titled "${ title }" after ${ within / 1000 }s.`
+						);
+					}
+					await Promise.race( [
+						sleep( 500 ),
+						sceneRun?.then( () => sleep( 500 ) ),
+					] );
 				}
 				await admin.goto( `${ BASE }${ left }` );
 				await dressAdmin();
@@ -582,6 +607,8 @@ async function film( name ) {
 		);
 	} finally {
 		await browser.close();
+		// The scene must finish before the next wp-env call, or both processes write wp-env's cache at once.
+		await sceneRun?.catch( () => {} );
 		shot.teardown?.();
 		for ( const id of people ) {
 			wp( 'user', 'delete', id, '--yes', '--reassign=1' );
@@ -613,7 +640,13 @@ try {
 		await film( name );
 	}
 } finally {
-	undress();
+	// A failure here must not replace the error that ended the takes.
+	try {
+		undress();
+	} catch ( error ) {
+		process.stderr.write( `undress: ${ error.message }\n` );
+		process.exitCode = 1;
+	}
 }
 
 // A failed check fails the run, and so does a todo check that passes, so its bug's fix also removes the todo.
