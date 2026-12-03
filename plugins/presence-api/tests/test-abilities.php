@@ -91,4 +91,70 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 
 		$this->assertCount( 101, $entries );
 	}
+
+	/**
+	 * @covers ::wp_presence_register_abilities
+	 * @covers ::wp_presence_get_room_for_ability
+	 */
+	public function test_a_heartbeat_between_pages_does_not_duplicate_or_omit_an_entry() {
+		global $wpdb;
+
+		$room = wp_presence_post_room( self::$post_id );
+		for ( $i = 0; $i < 101; $i++ ) {
+			wp_set_presence( $room, 'editor-' . $i, array(), array( 'user_id' => self::$editor_2_id ) );
+			$wpdb->update(
+				$wpdb->presence,
+				array( 'date_gmt' => gmdate( 'Y-m-d H:i:s', time() - $i ) ),
+				array(
+					'room'      => $room,
+					'client_id' => 'editor-' . $i,
+				),
+				array( '%s' ),
+				array( '%s', '%s' )
+			);
+		}
+
+		$page_count = 0;
+		$heartbeat  = static function ( $response, $server, $request ) use ( &$page_count, $room, $wpdb ) {
+			if ( '/wp-presence/v1/presence' !== $request->get_route() ) {
+				return $response;
+			}
+
+			++$page_count;
+			if ( 2 === $page_count ) {
+				$wpdb->update(
+					$wpdb->presence,
+					array( 'date_gmt' => gmdate( 'Y-m-d H:i:s', time() + 60 ) ),
+					array(
+						'room'      => $room,
+						'client_id' => 'editor-100',
+					),
+					array( '%s' ),
+					array( '%s', '%s' )
+				);
+			}
+
+			return $response;
+		};
+		add_filter( 'rest_pre_dispatch', $heartbeat, 10, 3 );
+
+		try {
+			wp_set_current_user( self::$editor_id );
+			$entries = wp_get_ability( 'presence-api/get-room-presence' )->execute( array( 'room' => $room ) );
+		} finally {
+			remove_filter( 'rest_pre_dispatch', $heartbeat, 10 );
+		}
+
+		$client_ids          = wp_list_pluck( $entries, 'client_id' );
+		$expected_client_ids = array_map(
+			static function ( $i ) {
+				return 'editor-' . $i;
+			},
+			range( 0, 100 )
+		);
+		sort( $client_ids );
+		sort( $expected_client_ids );
+		$this->assertSame( $expected_client_ids, $client_ids );
+		$this->assertSame( 2, $page_count );
+	}
 }

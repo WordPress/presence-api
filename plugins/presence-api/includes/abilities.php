@@ -129,13 +129,15 @@ if ( ! function_exists( 'wp_presence_get_room_for_ability' ) ) {
 	 * @return array|WP_Error The room's entries, or the route's error.
 	 */
 	function wp_presence_get_room_for_ability( $room ) {
-		$entries = array();
-		$page    = 1;
+		$entries   = array();
+		$after_id  = 0;
+		$per_page  = 100;
 
 		do {
 			$request = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
 			$request->set_param( 'room', $room );
-			$request->set_param( 'page', $page );
+			$request->set_param( 'per_page', $per_page );
+			$request->set_param( 'after_id', $after_id );
 
 			$response = rest_do_request( $request );
 
@@ -143,9 +145,14 @@ if ( ! function_exists( 'wp_presence_get_room_for_ability' ) ) {
 				return $response->as_error();
 			}
 
-			$entries = array_merge( $entries, $response->get_data() );
-			$pages   = (int) $response->get_headers()['X-WP-TotalPages'];
-		} while ( $page++ < $pages );
+			$page_entries = $response->get_data();
+			$entries      = array_merge( $entries, $page_entries );
+			if ( count( $page_entries ) < $per_page ) {
+				break;
+			}
+
+			$after_id = (int) $response->get_headers()['X-WP-Next-Cursor'];
+		} while ( $after_id );
 
 		return $entries;
 	}
