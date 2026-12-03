@@ -392,8 +392,8 @@ if ( ! class_exists( 'WP_REST_Presence_Controller' ) ) {
 			);
 
 			// Fetch only the requested page.
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( null !== $after_id ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$results = $wpdb->get_results(
 					$wpdb->prepare(
 						"SELECT id, room, client_id, user_id, session_hash, data, date_gmt FROM {$wpdb->presence} WHERE room = %s AND expires_gmt > %s AND client_id NOT LIKE %s AND id > %d ORDER BY id ASC LIMIT %d",
@@ -405,6 +405,7 @@ if ( ! class_exists( 'WP_REST_Presence_Controller' ) ) {
 					)
 				);
 			} else {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 				$results = $wpdb->get_results(
 					$wpdb->prepare(
 						"SELECT room, client_id, user_id, session_hash, data, date_gmt FROM {$wpdb->presence} WHERE room = %s AND expires_gmt > %s AND client_id NOT LIKE %s ORDER BY date_gmt DESC LIMIT %d OFFSET %d",

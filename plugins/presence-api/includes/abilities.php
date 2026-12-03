@@ -129,9 +129,9 @@ if ( ! function_exists( 'wp_presence_get_room_for_ability' ) ) {
 	 * @return array|WP_Error The room's entries, or the route's error.
 	 */
 	function wp_presence_get_room_for_ability( $room ) {
-		$entries   = array();
-		$after_id  = 0;
-		$per_page  = 100;
+		$entries  = array();
+		$after_id = 0;
+		$per_page = 100;
 
 		do {
 			$request = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
