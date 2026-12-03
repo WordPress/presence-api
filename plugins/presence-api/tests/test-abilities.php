@@ -80,6 +80,23 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 	 * @covers ::wp_presence_register_abilities
 	 * @covers ::wp_presence_get_room_for_ability
 	 */
+	public function test_the_room_ability_returns_the_route_error() {
+		$refuse = static function () {
+			return new WP_Error( 'rest_presence_unavailable', 'Unavailable.', array( 'status' => 503 ) );
+		};
+		add_filter( 'rest_pre_dispatch', $refuse );
+		wp_set_current_user( self::$editor_id );
+
+		$result = wp_get_ability( 'presence-api/get-room-presence' )->execute( array( 'room' => wp_presence_admin_room() ) );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'rest_presence_unavailable', $result->get_error_code() );
+	}
+
+	/**
+	 * @covers ::wp_presence_register_abilities
+	 * @covers ::wp_presence_get_room_for_ability
+	 */
 	public function test_the_room_ability_returns_more_than_one_page() {
 		$room = wp_presence_post_room( self::$post_id );
 		for ( $i = 0; $i < 101; $i++ ) {

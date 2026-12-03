@@ -476,6 +476,29 @@ class WP_Test_Presence_REST_Controller extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * @covers WP_REST_Presence_Controller::get_items
+	 */
+	public function test_get_items_pages_by_cursor_in_id_order() {
+		global $wpdb;
+
+		wp_set_current_user( self::$editor_id );
+		foreach ( array( 'client-1', 'client-2', 'client-3' ) as $client_id ) {
+			wp_set_presence( 'admin/online', $client_id, array(), array( 'user_id' => self::$editor_id ) );
+		}
+		$ids = array_map( 'intval', $wpdb->get_col( "SELECT id FROM {$wpdb->presence} WHERE room = 'admin/online' ORDER BY id ASC" ) );
+
+		$request = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
+		$request->set_param( 'room', 'admin/online' );
+		$request->set_param( 'per_page', 1 );
+		$request->set_param( 'after_id', $ids[0] );
+
+		$response = rest_get_server()->dispatch( $request );
+
+		$this->assertSame( array( 'client-2' ), wp_list_pluck( $response->get_data(), 'client_id' ) );
+		$this->assertSame( $ids[1], $response->get_headers()['X-WP-Next-Cursor'] );
+	}
+
+	/**
 	 * @covers WP_REST_Presence_Controller::create_item
 	 */
 	public function test_rest_update_existing_entry_succeeds_at_limit() {
