@@ -485,7 +485,7 @@ class WP_Test_Presence_REST_Controller extends WP_Presence_UnitTestCase {
 		foreach ( array( 'client-1', 'client-2', 'client-3' ) as $client_id ) {
 			wp_set_presence( 'admin/online', $client_id, array(), array( 'user_id' => self::$editor_id ) );
 		}
-		$ids = array_map( 'intval', $wpdb->get_col( "SELECT id FROM {$wpdb->presence} WHERE room = 'admin/online' ORDER BY id ASC" ) );
+		$ids = array_map( 'intval', $wpdb->get_col( "SELECT id FROM {$wpdb->presence} WHERE client_id IN ( 'client-1', 'client-2' ) ORDER BY id ASC" ) );
 
 		$request = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
 		$request->set_param( 'room', 'admin/online' );
