@@ -20,12 +20,6 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 		self::$post_id       = $factory->post->create();
 	}
 
-	// Dropped after each test, as core's REST tests do, so this file is not the one that registers every route for the run.
-	public function tear_down() {
-		$GLOBALS['wp_rest_server'] = null;
-		parent::tear_down();
-	}
-
 	/**
 	 * @covers ::wp_presence_register_abilities
 	 * @covers ::wp_presence_register_ability_category
@@ -77,27 +71,54 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * The route accepts any scalar under a key its schema types, so the abilities do too.
+	 *
 	 * @covers ::wp_presence_register_abilities
 	 * @covers ::wp_presence_get_room_for_ability
 	 */
-	public function test_the_room_ability_returns_the_route_error() {
-		$refuse = static function () {
-			return new WP_Error( 'rest_presence_unavailable', 'Unavailable.', array( 'status' => 503 ) );
-		};
-		add_filter( 'rest_pre_dispatch', $refuse );
+	public function test_a_mistyped_row_does_not_fail_the_room() {
+		wp_set_presence( wp_presence_post_room( self::$post_id ), 'editor-2', array( 'post_id' => 'abc' ), array( 'user_id' => self::$editor_2_id ) );
 		wp_set_current_user( self::$editor_id );
 
-		$result = wp_get_ability( 'presence-api/get-room-presence' )->execute( array( 'room' => wp_presence_admin_room() ) );
+		$entries = wp_get_ability( 'presence-api/get-post-presence' )->execute( array( 'post_id' => self::$post_id ) );
 
-		$this->assertWPError( $result );
-		$this->assertSame( 'rest_presence_unavailable', $result->get_error_code() );
+		$this->assertSame( array( 'post_id' => 'abc' ), $entries[0]['data'] );
 	}
 
 	/**
 	 * @covers ::wp_presence_register_abilities
 	 * @covers ::wp_presence_get_room_for_ability
 	 */
-	public function test_the_room_ability_returns_more_than_one_page() {
+	public function test_the_room_ability_returns_the_most_recent_entries_up_to_its_limit() {
+		$room = wp_presence_post_room( self::$post_id );
+		foreach ( array( 'oldest', 'middle', 'newest' ) as $age => $client_id ) {
+			wp_set_presence(
+				$room,
+				$client_id,
+				array(),
+				array(
+					'user_id'  => self::$editor_2_id,
+					'date_gmt' => gmdate( 'Y-m-d H:i:s', time() - 30 + 10 * $age ),
+				)
+			);
+		}
+		wp_set_current_user( self::$editor_id );
+
+		$entries = wp_get_ability( 'presence-api/get-room-presence' )->execute(
+			array(
+				'room'  => $room,
+				'limit' => 2,
+			)
+		);
+
+		$this->assertSame( array( 'newest', 'middle' ), wp_list_pluck( $entries, 'client_id' ) );
+	}
+
+	/**
+	 * @covers ::wp_presence_register_abilities
+	 * @covers ::wp_presence_get_room_for_ability
+	 */
+	public function test_the_room_ability_returns_100_entries_by_default() {
 		$room = wp_presence_post_room( self::$post_id );
 		for ( $i = 0; $i < 101; $i++ ) {
 			wp_set_presence( $room, 'editor-' . $i, array(), array( 'user_id' => self::$editor_2_id ) );
@@ -106,72 +127,6 @@ class WP_Test_Presence_Abilities extends WP_Presence_UnitTestCase {
 
 		$entries = wp_get_ability( 'presence-api/get-room-presence' )->execute( array( 'room' => $room ) );
 
-		$this->assertCount( 101, $entries );
-	}
-
-	/**
-	 * @covers ::wp_presence_register_abilities
-	 * @covers ::wp_presence_get_room_for_ability
-	 */
-	public function test_a_heartbeat_between_pages_does_not_duplicate_or_omit_an_entry() {
-		global $wpdb;
-
-		$room = wp_presence_post_room( self::$post_id );
-		for ( $i = 0; $i < 101; $i++ ) {
-			wp_set_presence( $room, 'editor-' . $i, array(), array( 'user_id' => self::$editor_2_id ) );
-			$wpdb->update(
-				$wpdb->presence,
-				array( 'date_gmt' => gmdate( 'Y-m-d H:i:s', time() - $i ) ),
-				array(
-					'room'      => $room,
-					'client_id' => 'editor-' . $i,
-				),
-				array( '%s' ),
-				array( '%s', '%s' )
-			);
-		}
-
-		$page_count = 0;
-		$heartbeat  = static function ( $response, $server, $request ) use ( &$page_count, $room, $wpdb ) {
-			if ( '/wp-presence/v1/presence' !== $request->get_route() ) {
-				return $response;
-			}
-
-			++$page_count;
-			if ( 2 === $page_count ) {
-				$wpdb->update(
-					$wpdb->presence,
-					array( 'date_gmt' => gmdate( 'Y-m-d H:i:s', time() + 60 ) ),
-					array(
-						'room'      => $room,
-						'client_id' => 'editor-100',
-					),
-					array( '%s' ),
-					array( '%s', '%s' )
-				);
-			}
-
-			return $response;
-		};
-		add_filter( 'rest_pre_dispatch', $heartbeat, 10, 3 );
-
-		try {
-			wp_set_current_user( self::$editor_id );
-			$entries = wp_get_ability( 'presence-api/get-room-presence' )->execute( array( 'room' => $room ) );
-		} finally {
-			remove_filter( 'rest_pre_dispatch', $heartbeat, 10 );
-		}
-
-		$client_ids          = wp_list_pluck( $entries, 'client_id' );
-		$expected_client_ids = array_map(
-			static function ( $i ) {
-				return 'editor-' . $i;
-			},
-			range( 0, 100 )
-		);
-		sort( $client_ids );
-		sort( $expected_client_ids );
-		$this->assertSame( $expected_client_ids, $client_ids );
-		$this->assertSame( 2, $page_count );
+		$this->assertCount( 100, $entries );
 	}
 }

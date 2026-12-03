@@ -90,12 +90,6 @@ if ( ! class_exists( 'WP_REST_Presence_Controller' ) ) {
 								'validate_callback' => 'rest_validate_request_arg',
 								'sanitize_callback' => 'absint',
 							),
-							'after_id' => array(
-								'type'              => 'integer',
-								'minimum'           => 0,
-								'validate_callback' => 'rest_validate_request_arg',
-								'sanitize_callback' => 'absint',
-							),
 						),
 					),
 					array(
@@ -375,7 +369,6 @@ if ( ! class_exists( 'WP_REST_Presence_Controller' ) ) {
 			$room     = $request->get_param( 'room' );
 			$per_page = $request->get_param( 'per_page' );
 			$page     = $request->get_param( 'page' );
-			$after_id = $request->get_param( 'after_id' );
 			$offset   = ( $page - 1 ) * $per_page;
 
 			$cutoff = gmdate( 'Y-m-d H:i:s' );
@@ -392,31 +385,17 @@ if ( ! class_exists( 'WP_REST_Presence_Controller' ) ) {
 			);
 
 			// Fetch only the requested page.
-			if ( null !== $after_id ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$results = $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT id, room, client_id, user_id, session_hash, data, date_gmt FROM {$wpdb->presence} WHERE room = %s AND expires_gmt > %s AND client_id NOT LIKE %s AND id > %d ORDER BY id ASC LIMIT %d",
-						$room,
-						$cutoff,
-						wp_presence_reserved_client_id_pattern(),
-						$after_id,
-						$per_page
-					)
-				);
-			} else {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$results = $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT room, client_id, user_id, session_hash, data, date_gmt FROM {$wpdb->presence} WHERE room = %s AND expires_gmt > %s AND client_id NOT LIKE %s ORDER BY date_gmt DESC LIMIT %d OFFSET %d",
-						$room,
-						$cutoff,
-						wp_presence_reserved_client_id_pattern(),
-						$per_page,
-						$offset
-					)
-				);
-			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$results = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT room, client_id, user_id, session_hash, data, date_gmt FROM {$wpdb->presence} WHERE room = %s AND expires_gmt > %s AND client_id NOT LIKE %s ORDER BY date_gmt DESC LIMIT %d OFFSET %d",
+					$room,
+					$cutoff,
+					wp_presence_reserved_client_id_pattern(),
+					$per_page,
+					$offset
+				)
+			);
 
 			if ( ! $results ) {
 				$results = array();
@@ -438,9 +417,6 @@ if ( ! class_exists( 'WP_REST_Presence_Controller' ) ) {
 
 			$response->header( 'X-WP-Total', $total );
 			$response->header( 'X-WP-TotalPages', (int) ceil( $total / $per_page ) );
-			if ( null !== $after_id && $results ) {
-				$response->header( 'X-WP-Next-Cursor', (int) end( $results )->id );
-			}
 			$response->header( 'Cache-Control', 'no-store' );
 
 			return $response;

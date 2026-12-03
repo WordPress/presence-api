@@ -142,7 +142,7 @@ An AI agent working over REST or MCP runs no Heartbeat, so the plugin writes its
 
 The row is written on `wp_after_insert_post` (REST, abilities and WP-CLI) when the current user is an agent. It is `agent-{user_id}` in `postType/{post_type}:{post_id}` and expires on its own, so an agent that stops saving drops out. People's saves and trashing a post write nothing.
 
-Before it saves, an agent can read the room through two read-only abilities: `presence-api/get-post-presence` takes a `post_id` and `presence-api/get-room-presence` takes a `room`. Both return what `GET /wp-presence/v1/presence` would show that user.
+Before it saves, an agent can read the room through two read-only abilities: `presence-api/get-post-presence` takes a `post_id` and `presence-api/get-room-presence` takes a `room`. Both show each entry as `GET /wp-presence/v1/presence` would show it to that user, and return the 100 most recently active unless `limit` asks for another number, up to 1000.
 
 To show up before its first save, an agent can still write the row itself:
 

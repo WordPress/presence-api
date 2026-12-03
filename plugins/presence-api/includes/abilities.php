@@ -35,6 +35,17 @@ if ( ! function_exists( 'wp_presence_register_abilities' ) ) {
 	function wp_presence_register_abilities() {
 		$schema = ( new WP_REST_Presence_Controller() )->get_item_schema();
 
+		// The route stores whatever a client sends under these keys, so typing them would fail a whole room over one row.
+		unset( $schema['properties']['data']['properties'] );
+
+		$limit = array(
+			'type'        => 'integer',
+			'minimum'     => 1,
+			'maximum'     => 1000,
+			'default'     => 100,
+			'description' => __( 'The most entries to return, most recently active first.', 'presence-api' ),
+		);
+
 		$output_schema = array(
 			'type'  => 'array',
 			'items' => array(
@@ -68,13 +79,14 @@ if ( ! function_exists( 'wp_presence_register_abilities' ) ) {
 							'minimum'     => 1,
 							'description' => __( 'The post ID.', 'presence-api' ),
 						),
+						'limit'   => $limit,
 					),
 					'required'             => array( 'post_id' ),
 					'additionalProperties' => false,
 				),
 				'output_schema'       => $output_schema,
 				'execute_callback'    => static function ( $input ) {
-					return wp_presence_get_room_for_ability( wp_presence_post_room( $input['post_id'] ) );
+					return wp_presence_get_room_for_ability( wp_presence_post_room( $input['post_id'] ), $input['limit'] ?? 100 );
 				},
 				'permission_callback' => static function ( $input ) {
 					$room = wp_presence_post_room( $input['post_id'] );
@@ -94,19 +106,20 @@ if ( ! function_exists( 'wp_presence_register_abilities' ) ) {
 				'input_schema'        => array(
 					'type'                 => 'object',
 					'properties'           => array(
-						'room' => array(
+						'room'  => array(
 							'type'        => 'string',
 							'minLength'   => 1,
 							'maxLength'   => WP_PRESENCE_MAX_KEY_LENGTH,
 							'description' => __( 'The room name.', 'presence-api' ),
 						),
+						'limit' => $limit,
 					),
 					'required'             => array( 'room' ),
 					'additionalProperties' => false,
 				),
 				'output_schema'       => $output_schema,
 				'execute_callback'    => static function ( $input ) {
-					return wp_presence_get_room_for_ability( $input['room'] );
+					return wp_presence_get_room_for_ability( $input['room'], $input['limit'] ?? 100 );
 				},
 				'permission_callback' => static function ( $input ) {
 					return wp_can_access_presence_room( $input['room'] );
@@ -119,40 +132,27 @@ if ( ! function_exists( 'wp_presence_register_abilities' ) ) {
 
 if ( ! function_exists( 'wp_presence_get_room_for_ability' ) ) {
 	/**
-	 * Returns every page of a room from the REST route, so an ability shows only what the route would.
+	 * Returns a room's entries as the REST route would show them to the current user, who must already be allowed in the room.
 	 *
 	 * @access private
 	 *
 	 * @since 0.21.0
 	 *
-	 * @param string $room Room name.
-	 * @return array|WP_Error The room's entries, or the route's error.
+	 * @param string $room  Room name.
+	 * @param int    $limit The most entries to return.
+	 * @return array[] The room's entries, most recently active first.
 	 */
-	function wp_presence_get_room_for_ability( $room ) {
-		$entries  = array();
-		$after_id = 0;
-		$per_page = 100;
+	function wp_presence_get_room_for_ability( $room, $limit ) {
+		$controller = new WP_REST_Presence_Controller();
+		$request    = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
+		$rows       = array_slice( wp_get_presence( $room ), 0, $limit );
+		$entries    = array();
 
-		do {
-			$request = new WP_REST_Request( 'GET', '/wp-presence/v1/presence' );
-			$request->set_param( 'room', $room );
-			$request->set_param( 'per_page', $per_page );
-			$request->set_param( 'after_id', $after_id );
+		cache_users( wp_list_pluck( $rows, 'user_id' ) );
 
-			$response = rest_do_request( $request );
-
-			if ( $response->is_error() ) {
-				return $response->as_error();
-			}
-
-			$page_entries = $response->get_data();
-			$entries      = array_merge( $entries, $page_entries );
-			if ( count( $page_entries ) < $per_page ) {
-				break;
-			}
-
-			$after_id = (int) $response->get_headers()['X-WP-Next-Cursor'];
-		} while ( $after_id );
+		foreach ( $rows as $row ) {
+			$entries[] = $controller->prepare_item_for_response( $row, $request )->get_data();
+		}
 
 		return $entries;
 	}
