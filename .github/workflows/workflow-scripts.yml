@@ -7,11 +7,17 @@ on:
       - '.github/scripts/**'
       - 'scripts/make-pot.sh'
       - 'scripts/sync-versions.sh'
+      # The WP-CLI pin lives in these two.
+      - '.github/workflows/workflow-scripts.yml'
+      - '.github/workflows/release-please.yml'
   pull_request:
     paths:
       - '.github/scripts/**'
       - 'scripts/make-pot.sh'
       - 'scripts/sync-versions.sh'
+      # The WP-CLI pin lives in these two.
+      - '.github/workflows/workflow-scripts.yml'
+      - '.github/workflows/release-please.yml'
 
 # Disable permissions for all available scopes by default.
 # Any needed permissions should be configured at the job level.
