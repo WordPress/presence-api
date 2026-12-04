@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.1](https://github.com/WordPress/presence-api/compare/v0.21.0...v0.21.1) (2026-12-04)
+
+
+### Dependencies
+
+* **deps-dev:** update WP-CLI from 2.12 to 3.0 ([#988](https://github.com/WordPress/presence-api/issues/988)) ([dca0d9b](https://github.com/WordPress/presence-api/commit/dca0d9b8f19b6cf9fa81fe148aa6343649122deb))
+
 ## [0.21.0](https://github.com/WordPress/presence-api/compare/v0.20.2...v0.21.0) (2026-12-04)
 
 
