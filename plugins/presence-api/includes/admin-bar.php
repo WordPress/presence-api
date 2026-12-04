@@ -414,14 +414,14 @@ function wp_presence_admin_bar_node( $wp_admin_bar, $screen = null ) {
 
 	$more = count( $here ) + count( $elsewhere ) - min( count( $here ), $max_rows ) - $shown;
 	if ( $more > 0 ) {
+		/* translators: %d: Number of people online the menu leaves out. */
+		$more_label = sprintf( _n( '%d more', '%d more', $more, 'presence-api' ), $more );
+
 		$wp_admin_bar->add_node(
 			array(
 				'parent' => $rows ? 'presence-elsewhere' : 'presence-online',
 				'id'     => 'presence-more',
-				'title'  => $users_url
-					? __( 'See everyone online', 'presence-api' )
-					/* translators: %d: Number of people online the menu leaves out. */
-					: sprintf( _n( '%d more', '%d more', $more, 'presence-api' ), $more ),
+				'title'  => $users_url ? __( 'See everyone online', 'presence-api' ) : $more_label,
 				'href'   => $users_url,
 				'meta'   => array( 'class' => 'presence-bar-more' ) + ( $users_url ? array() : $focusable ),
 			)
