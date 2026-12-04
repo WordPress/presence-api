@@ -12,9 +12,9 @@
 #   bash scripts/make-pot.sh
 #
 # A template whose only changes are `POT-Creation-Date` and `X-Generator` is
-# reverted, so rerunning it (or running a different WP-CLI locally) leaves the
-# file alone. The release PR gets a commit when the version bumps and again
-# whenever a translatable string or its location changes.
+# reverted, so rerunning it with the same WP-CLI major leaves the file alone.
+# The release PR gets a commit when the version bumps and again whenever a
+# translatable string or its location changes.
 
 set -euo pipefail
 
