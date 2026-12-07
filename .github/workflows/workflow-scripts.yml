@@ -7,11 +7,17 @@ on:
       - '.github/scripts/**'
       - 'scripts/make-pot.sh'
       - 'scripts/sync-versions.sh'
+      # The WP-CLI pin lives in these two.
+      - '.github/workflows/workflow-scripts.yml'
+      - '.github/workflows/release-please.yml'
   pull_request:
     paths:
       - '.github/scripts/**'
       - 'scripts/make-pot.sh'
       - 'scripts/sync-versions.sh'
+      # The WP-CLI pin lives in these two.
+      - '.github/workflows/workflow-scripts.yml'
+      - '.github/workflows/release-please.yml'
 
 # Disable permissions for all available scopes by default.
 # Any needed permissions should be configured at the job level.
@@ -50,7 +56,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
-          tools: wp-cli:2.12.0
+          tools: wp-cli:3.0.1
 
       # Only that it runs: the committed template is refreshed on release, so between releases it is rightly behind.
       - name: Regenerate the template

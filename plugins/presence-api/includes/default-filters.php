@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'init', 'wp_presence_register_post_type_support' );
 add_action( 'rest_api_init', 'wp_presence_register_rest_routes' );
+add_action( 'wp_abilities_api_categories_init', 'wp_presence_register_ability_category' );
+add_action( 'wp_abilities_api_init', 'wp_presence_register_abilities' );
 
 add_action( 'wp_delete_expired_presence_data', 'wp_delete_expired_presence_data' );
 add_action( 'admin_init', 'wp_presence_schedule_cleanup' );

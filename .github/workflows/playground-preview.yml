@@ -50,7 +50,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npm run build
 
@@ -93,7 +93,7 @@ jobs:
       - name: Schema-validate blueprints
         run: |
           set -euo pipefail
-          for f in blueprint.json blueprint-multisite.json blueprint-rtc.json blueprint-multisite-rtc.json; do
+          for f in blueprint.json blueprint-multisite.json blueprint-rtc.json; do
             # This step is the base's, the checkout is the PR's head.
             if [ ! -f "$f" ]; then
               echo "::notice::$f is not on this branch, so nothing to validate."

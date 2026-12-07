@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Presence API
  * Description: System-wide presence and awareness for WordPress.
- * Version: 0.20.2
+ * Version: 0.21.0
  * Requires at least: 7.0
  * Requires PHP: 7.4
  * Author: WordPress Core Team
@@ -45,7 +45,7 @@ if ( isset( $wpdb->presence ) ) {
 	return;
 }
 
-define( 'WP_PRESENCE_VERSION', '0.20.2' );
+define( 'WP_PRESENCE_VERSION', '0.21.0' );
 define( 'WP_PRESENCE_DB_VERSION', 4 );
 define( 'WP_PRESENCE_NETWORK_SUMMARY_DB_VERSION', 1 );
 define( 'WP_PRESENCE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -81,6 +81,7 @@ require_once WP_PRESENCE_PLUGIN_DIR . 'includes/heartbeat.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/site-health.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/rest-api.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/rest-api/endpoints/class-wp-rest-presence-controller.php';
+require_once WP_PRESENCE_PLUGIN_DIR . 'includes/abilities.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/screen-revisions.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/avatar-stack.php';
 require_once WP_PRESENCE_PLUGIN_DIR . 'includes/admin-bar.php';

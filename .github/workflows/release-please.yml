@@ -58,7 +58,7 @@ jobs:
         if: ${{ endsWith(matrix.pr.headBranchName, '--components--presence-api') }}
         with:
           php-version: '8.3'
-          tools: wp-cli:2.12.0
+          tools: wp-cli:3.0.1
       - name: Regenerate the translation template
         if: ${{ endsWith(matrix.pr.headBranchName, '--components--presence-api') }}
         run: bash scripts/make-pot.sh
@@ -166,7 +166,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npm run build
       - name: Build plugin zip
