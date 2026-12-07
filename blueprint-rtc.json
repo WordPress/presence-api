@@ -1,7 +1,7 @@
 {
 	"preferredVersions": {
 		"php": "8.3",
-		"wp": "latest"
+		"wp": "7.1"
 	},
 	"landingPage": "/wp-admin/?presence_demo=rtc",
 	"login": true,
