@@ -148,6 +148,14 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 			),
 			page.evaluate( () => wp.heartbeat.connectNow() ),
 		] );
+
+		// WooCommerce's notice padding once let the dismiss button cover Reload.
+		const notice = page.locator( '.wp-presence-stale-notice' );
+		const reload = await notice
+			.getByRole( 'button', { name: 'Reload' } )
+			.boundingBox();
+		const dismiss = await notice.locator( '.notice-dismiss' ).boundingBox();
+		expect( dismiss.x ).toBeGreaterThanOrEqual( reload.x + reload.width );
 	} );
 
 	test( 'shows each person on an order who else has it open', async ( {
