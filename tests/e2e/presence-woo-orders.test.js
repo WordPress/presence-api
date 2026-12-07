@@ -27,17 +27,20 @@ const MANAGER = {
 /**
  * Runs a WP-CLI command on the development instance and returns its last line.
  *
- * The `--` keeps wp-env from reading WP-CLI's own flags, such as `--version`.
+ * The `--` keeps wp-env from reading WP-CLI's own flags, such as `--version`, and the memory limit is raised because WooCommerce's commands outgrow the container's 128M.
  *
  * @param {string} command The WP-CLI command, without `wp`.
  * @return {string} The command's last line of output.
  */
 function wpCli( command ) {
-	return execSync( `npx wp-env run cli -- wp ${ command }`, {
-		encoding: 'utf8',
-		stdio: [ 'ignore', 'pipe', 'pipe' ],
-		timeout: 120_000,
-	} )
+	return execSync(
+		`npx wp-env run cli -- wp --exec='ini_set( "memory_limit", "512M" );' ${ command }`,
+		{
+			encoding: 'utf8',
+			stdio: [ 'ignore', 'pipe', 'pipe' ],
+			timeout: 120_000,
+		}
+	)
 		.trim()
 		.split( '\n' )
 		.pop()
@@ -95,9 +98,9 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 		wpCli(
 			`plugin install woocommerce --version=${ WOOCOMMERCE_VERSION } --activate`
 		);
-		wpCli( 'plugin activate presence-woo-orders' );
-		// Otherwise the next admin screen redirects to WooCommerce's setup wizard.
+		// Otherwise the next admin screen, or WP-CLI 3's next plugin command, redirects to WooCommerce's setup wizard and silently does nothing.
 		wpCli( 'transient delete _wc_activation_redirect' );
+		wpCli( 'plugin activate presence-woo-orders' );
 		wpCli( 'wc hpos enable' );
 		wpCli(
 			`user create ${ MANAGER.username } ${ MANAGER.username }@example.com --role=shop_manager --user_pass=${ MANAGER.password } --display_name="${ MANAGER.displayName }"`
