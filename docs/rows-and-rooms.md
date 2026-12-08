@@ -52,7 +52,7 @@ A unique key on `room` and `client_id` makes `wp_set_presence()` an upsert.
 
 ## Client IDs
 
-Within a room, each client has its own ID: `user-{user_id}` or `editor-{user_id}` for a person, `agent-{user_id}` for an AI agent, or a plugin's own prefix, such as `gse-`, read back with `client_prefix`. An ID starting with `_`, such as `_lock`, is reserved: reads leave it out, and the REST routes refuse to write or delete it.
+Within a room, each client has its own ID: `user-{user_id}` or `editor-{user_id}` for a person, `agent-{user_id}` for an AI agent, or a plugin's own prefix, such as `wp-rtc-`, read back with `client_prefix`. An ID starting with `_`, such as `_lock`, is reserved: reads leave it out, and the REST routes refuse to write or delete it.
 
 ## Access
 
