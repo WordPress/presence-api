@@ -9,13 +9,13 @@ flowchart LR
 	accTitle: Awareness rows shared with presence
 	accDescr: The block editor sends awareness, such as cursors and selections, and edits to a collaboration plugin. The plugin writes awareness as rows with its own prefix in the post room in wp_presence, where admin screens also read them. It keeps edits in its own storage.
 	E[Block editor] --> G[Collaboration plugin]
-	G -->|awareness, as gse- rows| T[("wp_presence<br/>postType/post:42")]
+	G -->|awareness, as wp-rtc- rows| T[("wp_presence<br/>postType/post:42")]
 	G -->|edits| S[("Plugin's own storage")]
 	T --> A[Admin bar, Active Posts,<br/>Editors column]
 ```
 
 - Both sides name a post's room `postType/{type}:{id}`, the grammar of Gutenberg's sync rooms and of `wp_presence_post_room()`.
-- The plugin writes under its own prefix, such as `gse-` for [gutenberg-sync-engines](https://github.com/WordPress/gutenberg-sync-engines), and reads its rows back with `client_prefix`.
+- The plugin writes under its own prefix, such as `wp-rtc-` for [Real-Time Collaboration](https://github.com/WordPress/real-time-collaboration), and reads its rows back with `client_prefix`.
 - `wp_set_presence()` accepts `date_gmt` and `expires_in`, so a relay can keep each client's own timestamp and lifetime.
 
 ## Collaboration signals
@@ -40,7 +40,7 @@ The last count is kept in the reserved `_collab` row, so the edges hold across r
 ## Check your understanding
 
 <details>
-<summary>A collaboration plugin writes <code>gse-</code> rows in a post room. Do they count toward <code>wp_presence_collaboration_started</code>?</summary>
+<summary>A collaboration plugin writes <code>wp-rtc-</code> rows in a post room. Do they count toward <code>wp_presence_collaboration_started</code>?</summary>
 
 No. The count uses this plugin's `editor-` rows only.
 

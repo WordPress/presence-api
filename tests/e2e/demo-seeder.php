@@ -494,12 +494,12 @@ function wp_presence_demo_seed_locks() {
 }
 
 /**
- * Puts demo users in a post's block editor session, as Gutenberg Sync Engines' Presence backend stores them.
+ * Puts demo users in a post's block editor session, as Real-Time Collaboration's Presence backend stores them.
  *
  * @since 0.14.0
  *
  * @param int $post_id Optional. The post to join. Defaults to the first demo post.
- * @param int $count   How many demo users join. GSE turns away a room's fourth client, so two leaves room for the viewer.
+ * @param int $count   How many demo users join. Real-Time Collaboration admits five editor tabs per post.
  * @return int The post they are editing, or 0 when there is none.
  */
 function wp_presence_demo_seed_collaborators( $post_id = 0, $count = 2 ) {
@@ -519,10 +519,10 @@ function wp_presence_demo_seed_collaborators( $post_id = 0, $count = 2 ) {
 			continue;
 		}
 
-		// GSE reads the number after its prefix as the Yjs client id, and drops rows older than 30 seconds.
+		// Real-Time Collaboration reads the number after its prefix as the client id.
 		wp_set_presence(
 			$room,
-			'gse-' . ( 1000 + $user->ID ),
+			'wp-rtc-' . ( 1000 + $user->ID ),
 			array(
 				'collaboratorInfo' => array(
 					'id'          => $user->ID,
