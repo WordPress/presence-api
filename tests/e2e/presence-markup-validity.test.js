@@ -11,7 +11,7 @@
  */
 import { test as base, expect } from '@wordpress/e2e-test-utils-playwright';
 import { execSync } from 'node:child_process';
-import { markupErrors } from './markup-helpers';
+import { accessibilityErrors, markupErrors } from './markup-helpers';
 
 const TEST_USERS = [
 	{
@@ -101,6 +101,17 @@ test.describe( 'Presence Markup Validity', () => {
 				`#post-${ post.id } .column-presence_editors`
 			)
 		).toEqual( [] );
+		expect(
+			await accessibilityErrors(
+				page,
+				`#post-${ post.id } .column-presence_editors`
+			)
+		).toEqual( [] );
+		// Opens the menu so axe sees the faces and names inside it.
+		await page.locator( '#wp-admin-bar-presence-online' ).hover();
+		expect(
+			await accessibilityErrors( page, '#wp-admin-bar-presence-online' )
+		).toEqual( [] );
 
 		await admin.visitAdminPage( '/' );
 		await expect( page.locator( '#presence_active_posts' ) ).toContainText(
@@ -109,6 +120,9 @@ test.describe( 'Presence Markup Validity', () => {
 		expect( await markupErrors( page, '#presence_active_posts' ) ).toEqual(
 			[]
 		);
+		expect(
+			await accessibilityErrors( page, '#presence_active_posts' )
+		).toEqual( [] );
 	} );
 
 	test( 'the Online view on Users is valid', async ( {
@@ -132,6 +146,9 @@ test.describe( 'Presence Markup Validity', () => {
 		expect(
 			await markupErrors( page, '.subsubsub .presence_online' )
 		).toEqual( [] );
+		expect(
+			await accessibilityErrors( page, '.subsubsub .presence_online' )
+		).toEqual( [] );
 	} );
 
 	test( 'the feature settings page is valid', async ( { admin, page } ) => {
@@ -142,6 +159,9 @@ test.describe( 'Presence Markup Validity', () => {
 		expect( await markupErrors( page, '#wpbody-content .wrap' ) ).toEqual(
 			[]
 		);
+		expect(
+			await accessibilityErrors( page, '#wpbody-content .wrap' )
+		).toEqual( [] );
 	} );
 
 	test( 'the stale-screen notice is valid', async ( {
@@ -174,6 +194,9 @@ test.describe( 'Presence Markup Validity', () => {
 
 		expect(
 			await markupErrors( page, '.wp-presence-stale-notice' )
+		).toEqual( [] );
+		expect(
+			await accessibilityErrors( page, '.wp-presence-stale-notice' )
 		).toEqual( [] );
 	} );
 } );
