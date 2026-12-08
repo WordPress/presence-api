@@ -1,6 +1,6 @@
 # Accessibility
 
-This plugin aims to meet the [WordPress accessibility coding standards](https://make.wordpress.org/core/handbook/best-practices/coding-standards/accessibility-coding-standards/), which target WCAG 2.2 level AA, though no dated audit has confirmed that it does.
+This plugin aims to meet the [WordPress accessibility coding standards](https://make.wordpress.org/core/handbook/best-practices/coding-standards/accessibility-coding-standards/), which target WCAG 2.2 level AA.
 
 ## Reporting a barrier
 
