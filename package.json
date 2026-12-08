@@ -21,6 +21,7 @@
 		"test:unit": "wp-scripts test-unit-js"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@playwright/test": "^1.65.0",
 		"@testing-library/react": "^16.3.3",
 		"@wordpress/e2e-test-utils-playwright": "^3.3.0",

@@ -5,6 +5,7 @@
  *
  * @package WordPress
  */
+import AxeBuilder from '@axe-core/playwright';
 import { HtmlValidate, Parser } from 'html-validate';
 
 // Plus the Nu Html Checker errors the standards preset leaves out.
@@ -82,4 +83,25 @@ async function outerHtmlErrors( page, selector ) {
 	}
 
 	return errors;
+}
+
+/**
+ * Runs axe-core's WCAG 2.2 A and AA rules on every element matching a selector.
+ *
+ * @param {import('@playwright/test').Page} page     Page to scan.
+ * @param {string}                          selector Plugin-owned fragment.
+ * @return {Promise<string[]>} One line per failing element, empty when none fail.
+ */
+export async function accessibilityErrors( page, selector ) {
+	const { violations } = await new AxeBuilder( { page } )
+		.include( selector )
+		.withTags( [ 'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa' ] )
+		.analyze();
+
+	return violations.flatMap( ( violation ) =>
+		violation.nodes.map(
+			( node ) =>
+				`${ selector }: ${ violation.id }: ${ violation.help } at ${ node.target.join( ' ' ) }`
+		)
+	);
 }
