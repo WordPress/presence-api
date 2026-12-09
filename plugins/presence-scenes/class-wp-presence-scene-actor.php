@@ -282,7 +282,26 @@ final class WP_Presence_Scene_Actor {
 		$response = $this->act(
 			function () use ( $data, $client ) {
 				/** This filter is documented in wp-admin/includes/ajax-actions.php */
-				return apply_filters( 'heartbeat_received', array(), $data, $client['screen'] );
+				$response = apply_filters( 'heartbeat_received', array(), $data, $client['screen'] );
+
+				/**
+				 * Fires on each actor's Heartbeat, as that actor, for presence a plugin's tabs keep through their own requests.
+				 *
+				 * @since 0.22.0
+				 *
+				 * @param WP_Presence_Scene_Actor $actor  The actor.
+				 * @param array                   $client {
+				 *     The screen the actor has open.
+				 *
+				 *     @type string $screen Screen ID, or the post type on the post editor.
+				 *     @type string $title  Screen title.
+				 *     @type int    $post   The scene post open in the editor, or 0.
+				 *     @type bool   $lock   Whether they hold its lock.
+				 * }
+				 */
+				do_action( 'wp_presence_scene_actor_beat', $this, $client );
+
+				return $response;
 			}
 		);
 
