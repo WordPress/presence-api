@@ -155,6 +155,39 @@ class WP_Test_Presence_Scene_Plugins extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * @covers WP_Presence_Scene_Actor::beat
+	 */
+	public function test_actor_beat_fires_as_the_actor_with_the_open_post() {
+		$this->scene(
+			'writing-alone',
+			array(
+				array(
+					'at'    => 0,
+					'actor' => 1,
+					'step'  => 'write',
+					'title' => 'Beat check',
+				),
+			),
+			array( 'cast' => array( 'author' ) )
+		);
+		$beats = array();
+		add_action(
+			'wp_presence_scene_actor_beat',
+			function ( $actor, $client ) use ( &$beats ) {
+				$beats[] = array( get_current_user_id(), $actor->ID, $client['post'] );
+			},
+			10,
+			2
+		);
+
+		$run = wp_presence_scene_start( 'writing-alone' );
+		$run = wp_presence_scene_play( $run, $run['started'] );
+
+		$this->assertSame( 'pass', $run['done'][0] );
+		$this->assertSame( array( $run['cast'][0], $run['cast'][0], $run['posts'][0] ), end( $beats ) );
+	}
+
+	/**
 	 * @covers ::wp_presence_scene_perform
 	 */
 	public function test_step_whose_plugin_is_gone_fails() {
