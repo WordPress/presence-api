@@ -30,7 +30,7 @@
 		"@wordpress/scripts": "^37.2.0",
 		"@wordpress/theme": "^4.0.0",
 		"github-slugger": "^2.0.0",
-		"globals": "^17.14.0",
+		"globals": "^17.15.0",
 		"html-validate": "^11.22.1",
 		"jquery": "^4.1.0",
 		"jsdom": "^31.0.1",
