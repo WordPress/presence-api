@@ -156,7 +156,6 @@ const SHOTS = {
 	'synced-patterns': {
 		left: ( { post } ) => `/wp-admin/post.php?post=${ post }&action=edit`,
 		rooms: 'postType/wp_block',
-		focus: '.interface-interface-skeleton__footer',
 		adminHeight: 480,
 		dbHeight: 150,
 		setup: async ( { person } ) => {
@@ -355,7 +354,7 @@ async function film( name ) {
 				);
 			} );
 			// Gives the admin focus, or Heartbeat treats it as a tab in the background.
-			await admin.click( shot.focus || '#wpbody-content h1' );
+			await page.focus( '#admin' );
 			await page.mouse.move( W - 1, H - 1 );
 		};
 		await dressAdmin();
