@@ -41,7 +41,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 	}
 
 	/**
-	 * Sends a Heartbeat tick pinging a screen key as a user, through every handler.
+	 * Sends a Heartbeat tick pinging a screen key as a user.
 	 *
 	 * @param int    $user_id    User ID.
 	 * @param string $screen_key Screen key.
@@ -92,7 +92,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 	}
 
 	/**
-	 * Otherwise anyone who edits posts could make a warning appear on an order nobody changed.
+	 * Otherwise anyone who edits posts could warn about a change nobody made.
 	 *
 	 * @covers ::wp_presence_woo_orders_guard_stale_route
 	 */

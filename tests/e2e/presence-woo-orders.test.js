@@ -1,10 +1,8 @@
 /**
  * Presence for WooCommerce Orders — E2E Tests
  *
- * Asserts an order open in one browser shows the stale-screen notice when
- * a shop manager changes its status from the Orders list, with HPOS on and off,
- * which WooCommerce alone doesn't warn about, so clicking Update would put the
- * old status back.
+ * Asserts an open order warns when a shop manager changes its status from the
+ * Orders list, with HPOS on and off, which WooCommerce alone doesn't.
  *
  * WooCommerce isn't part of the shared environment, so this spec installs a
  * pinned version, switches HPOS on, and uninstalls it with its data after.
@@ -28,7 +26,7 @@ const MANAGER = {
 /**
  * Runs a WP-CLI command on the development instance and returns its last line.
  *
- * The `--` keeps wp-env from reading WP-CLI's own flags, such as `--version`, and the memory limit is raised because WooCommerce's commands outgrow the container's 128M.
+ * The `--` keeps wp-env from reading WP-CLI's own flags, and WooCommerce's commands outgrow the container's 128M.
  *
  * @param {string} command The WP-CLI command, without `wp`.
  * @return {string} The command's last line of output.
@@ -102,7 +100,7 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 		wpCli(
 			`plugin install woocommerce --version=${ WOOCOMMERCE_VERSION } --activate`
 		);
-		// Otherwise the next admin screen, or WP-CLI 3's next plugin command, redirects to WooCommerce's setup wizard and silently does nothing.
+		// Otherwise WooCommerce's setup wizard hijacks the next admin screen, and silently ends WP-CLI 3's next plugin command.
 		wpCli( 'transient delete _wc_activation_redirect' );
 		wpCli( 'plugin activate presence-woo-orders' );
 		wpCli( 'wc hpos enable' );
@@ -225,7 +223,7 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 			const orderId = createOrder();
 			await openOrder( page, orderId, false );
 
-			// Presence API's own key for a post credits a save to whoever last clicked Update, which would hide this warning from them.
+			// Presence API's post key would credit Sam's change to whoever last clicked Update.
 			await Promise.all( [
 				page.waitForURL( /[?&]message=/ ),
 				page.locator( 'button.save_order' ).click(),

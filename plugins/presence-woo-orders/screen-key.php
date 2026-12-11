@@ -43,7 +43,7 @@ function wp_presence_woo_orders_screen_order_id( $screen ) {
 /**
  * Gives an order's edit screen its order's key, with HPOS on or off.
  *
- * With HPOS off the order is a post, but Presence API's `post/{id}` key names whoever last clicked Update rather than whoever changed the order.
+ * Presence API's `post/{id}` key would credit an HPOS-off save to whoever last clicked Update.
  *
  * @param string    $key    Screen key Presence API computed, or '' when none applies.
  * @param WP_Screen $screen Current screen.
@@ -77,9 +77,9 @@ function wp_presence_woo_orders_is_order_screen_key( $screen_key ) {
 }
 
 /**
- * Withholds an order screen's revision, which names who changed the order, from anyone who can't edit orders.
+ * Withholds an order screen's revision, which names who changed it, from anyone who can't edit orders.
  *
- * Presence API lets anyone who edits any post type read a plugin's screen key, so this runs after its handler at priority 12.
+ * Runs after Presence API's handler, at 12, which shows a plugin's key to anyone who edits any post type.
  *
  * @param array $response The Heartbeat response.
  * @return array The Heartbeat response.
@@ -93,7 +93,7 @@ function wp_presence_woo_orders_withhold_screen_revision( $response ) {
 }
 
 /**
- * Refuses to mark an order's screen stale over REST for anyone who can't edit orders, who could otherwise warn people about a change nobody made.
+ * Refuses to mark an order's screen stale over REST for anyone who can't edit orders.
  *
  * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, usually empty so far.
  * @param array                                            $handler  Route handler.
@@ -101,7 +101,7 @@ function wp_presence_woo_orders_withhold_screen_revision( $response ) {
  * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed The result, or an error for someone who can't edit orders.
  */
 function wp_presence_woo_orders_guard_stale_route( $response, $handler, $request ) {
-	// The handler, unlike the route, can't be dodged by changing the path's case, which WordPress ignores.
+	// By handler, since WordPress matches the path whatever its case.
 	$callback = $handler['callback'] ?? null;
 	$is_stale = is_array( $callback ) && $callback[0] instanceof WP_REST_Presence_Controller && 'bump_screen_revision' === $callback[1];
 

@@ -64,7 +64,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Key extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * With HPOS off the order is a post, but its screen still takes the order's key, so a save names whoever changed it.
+	 * With HPOS off the order is a post, but its screen still takes the order's key.
 	 *
 	 * @covers ::wp_presence_woo_orders_current_screen_key
 	 */
