@@ -104,3 +104,13 @@ add_filter( 'wp_presence_scene_steps', function ( $steps ) {
 ```
 
 A step's name is camelCase and can't replace a bundled one. A field named `post` or `place` means what it does on the bundled steps, and any other field is plain text held to the same limits. A scene file is skipped when it isn't named after its scene, or when an earlier folder already has a scene of that name.
+
+Presence that the plugin's tabs keep through their own requests can follow each actor's Heartbeat, which fires `wp_presence_scene_actor_beat` as the actor with the screen and post they have open:
+
+```php
+add_action( 'wp_presence_scene_actor_beat', function ( WP_Presence_Scene_Actor $actor, array $client ) {
+	if ( $client['post'] ) {
+		my_plugin_keep_present( $client['post'] ); // $actor is the current user here.
+	}
+}, 10, 2 );
+```

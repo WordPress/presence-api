@@ -90,7 +90,7 @@ A row's `client_id` prefix says who wrote it, and these are reserved:
 | `cli-{user_id}` | Any | `wp presence set` when given no client ID |
 | `_collab`, `_lock`, `_version` | Post rooms, `_version` any | Bookkeeping: the last editor count, the post's `_edit_lock`, and the room's version counter |
 
-Anything else writing to a room, such as a plugin relaying awareness or a REST client, must use its own prefix, like `gse-` for [gutenberg-sync-engines](https://github.com/WordPress/gutenberg-sync-engines), and passes it as `client_prefix` to read back only its rows.
+Anything else writing to a room, such as a plugin relaying awareness or a REST client, must use its own prefix, like `wp-rtc-` for [Real-Time Collaboration](https://github.com/WordPress/real-time-collaboration), and passes it as `client_prefix` to read back only its rows.
 
 Rows starting with `_` aren't participants, so reads leave them out and the REST routes refuse to write or delete them, though `wp_set_presence()` still writes them with recording off, which is how a post lock outlasts the switch.
 
@@ -634,9 +634,9 @@ wp presence recording set off --network   # Multisite only
 
 Cursors, selections and who is in which block belong to the plugin implementing the block editor's collaboration storage, which can keep its awareness rows in this table. When it does, someone editing a post also shows up in the admin bar and the post list.
 
-Gutenberg's [`__unstable_wp_sync_storage`](https://github.com/WordPress/gutenberg/pull/81697) filter takes one `WP_Sync_Storage` for both awareness and the CRDT update log, and [WordPress/gutenberg#83165](https://github.com/WordPress/gutenberg/issues/83165) asks for them to be separable. Until then, a plugin can route awareness to `wp_get_presence()`, `wp_set_presence()` and `wp_remove_presence()` behind its own filter, as [gutenberg-sync-engines](https://github.com/WordPress/gutenberg-sync-engines) does with `wp_sync_awareness_backend`. CRDT updates stay in the editor plugin's table.
+Gutenberg's [`__unstable_wp_sync_storage`](https://github.com/WordPress/gutenberg/pull/81697) filter takes one `WP_Sync_Storage` for both awareness and the CRDT update log, and [WordPress/gutenberg#83165](https://github.com/WordPress/gutenberg/issues/83165) asks for them to be separable. Until then, a plugin can route awareness to `wp_get_presence()`, `wp_set_presence()` and `wp_remove_presence()` behind its own filter, as [Real-Time Collaboration](https://github.com/WordPress/real-time-collaboration) does with `wp_rtc_awareness_backend`. CRDT updates stay in the editor plugin's table.
 
-Both sides use `postType/{type}:{id}`, the grammar of Gutenberg's `WP_Sync_Config::parse_room()` and what [`wp_presence_post_room()`](#php-api) returns. The `client_id` prefix keeps their rows apart: `gse-{id}` for the editor plugin, `editor-{user_id}` for this one.
+Both sides use `postType/{type}:{id}`, the grammar of Gutenberg's `WP_Sync_Config::parse_room()` and what [`wp_presence_post_room()`](#php-api) returns. The `client_id` prefix keeps their rows apart: `wp-rtc-{id}` for the editor plugin, `editor-{user_id}` for this one.
 
 A consumer like Gutenberg's sync poll loop ([presence-api#444](https://github.com/WordPress/presence-api/issues/444)) can wait for `presence-api.collaborationStarted` instead of polling to learn whether anyone else is in the room.
 

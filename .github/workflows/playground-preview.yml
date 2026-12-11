@@ -48,7 +48,7 @@ jobs:
       # The PR controls this job; `--no-scripts` is not a boundary, the read-only token is.
       - run: composer install --no-dev --no-interaction --optimize-autoloader --no-scripts
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - run: npm ci
@@ -86,7 +86,7 @@ jobs:
       # rewrites — exactly one URL-resource `installPlugin` each of
       # presence-api and presence-debugger, two URL-resource `writeFile`s,
       # and only the step types we expect. The one other plugin a blueprint
-      # may install is the GSE release.
+      # may install is the Real-Time Collaboration release.
       # Fork PRs can't sneak in additional `installPlugin` steps that
       # pull from attacker URLs because the publish workflow uses the
       # BASE-REF blueprints, but this still catches accidental breakage.
@@ -104,7 +104,7 @@ jobs:
               and (.steps | all(.step | IN("defineWpConfigConsts", "installPlugin", "writeFile", "runPHP", "enableMultisite", "wp-cli")))
               and (.steps | map(select(.step == "installPlugin" and (.pluginData.resource // "") == "url" and (.pluginData.url | endswith("/presence-api.zip")))) | length == 1)
               and (.steps | map(select(.step == "installPlugin" and (.pluginData.resource // "") == "url" and (.pluginData.url | endswith("/presence-debugger.zip")))) | length == 1)
-              and (.steps | map(select(.step == "installPlugin" and ((.pluginData.resource // "") != "url" or ((.pluginData.url | endswith("/presence-api.zip") | not) and (.pluginData.url | endswith("/presence-debugger.zip") | not))))) | all(.pluginData.url == "https://github.com/WordPress/gutenberg-sync-engines/releases/latest/download/gutenberg-sync-engines.zip"))
+              and (.steps | map(select(.step == "installPlugin" and ((.pluginData.resource // "") != "url" or ((.pluginData.url | endswith("/presence-api.zip") | not) and (.pluginData.url | endswith("/presence-debugger.zip") | not))))) | all(.pluginData.url == "https://github.com/WordPress/real-time-collaboration/releases/latest/download/real-time-collaboration.zip"))
               and (.steps | map(select(.step == "writeFile" and (.data.resource // "") == "url")) | length == 2)
             ' "$f" > /dev/null
           done
