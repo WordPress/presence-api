@@ -7,12 +7,6 @@
  * @group presence
  */
 
-use Automattic\WooCommerce\Utilities\OrderUtil;
-
-if ( ! class_exists( OrderUtil::class ) ) {
-	require_once __DIR__ . '/class-order-util.php';
-}
-
 class WP_Test_Presence_Woo_Orders_Order_Saves extends WP_Presence_UnitTestCase {
 
 	/**
@@ -38,12 +32,6 @@ class WP_Test_Presence_Woo_Orders_Order_Saves extends WP_Presence_UnitTestCase {
 		parent::set_up();
 		// The base class's TRUNCATE commits, so a revision saved by an earlier test outlives its rollback.
 		delete_option( 'wp_presence_screen_revisions' );
-		OrderUtil::$enabled = true;
-	}
-
-	public function tear_down() {
-		OrderUtil::$enabled = false;
-		parent::tear_down();
 	}
 
 	/**
@@ -70,18 +58,6 @@ class WP_Test_Presence_Woo_Orders_Order_Saves extends WP_Presence_UnitTestCase {
 		do_action( 'woocommerce_update_order', 72 );
 
 		$this->assertNotNull( wp_presence_get_screen_revision( 'wc/order/72' ) );
-	}
-
-	/**
-	 * @covers ::wp_presence_woo_orders_on_update_order
-	 */
-	public function test_leaves_orders_alone_with_hpos_off() {
-		OrderUtil::$enabled = false;
-		wp_set_current_user( self::$manager_id );
-
-		do_action( 'woocommerce_update_order', 72 );
-
-		$this->assertNull( wp_presence_get_screen_revision( 'wc/order/72' ) );
 	}
 
 	/**

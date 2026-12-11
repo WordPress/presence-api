@@ -1,9 +1,10 @@
 /**
  * Presence for WooCommerce Orders — E2E Tests
  *
- * Asserts an HPOS order open in one browser shows the stale-screen notice when
- * a shop manager changes its status from the Orders list, which WooCommerce
- * alone doesn't warn about, so clicking Update would put the old status back.
+ * Asserts an order open in one browser shows the stale-screen notice when
+ * a shop manager changes its status from the Orders list, with HPOS on and off,
+ * which WooCommerce alone doesn't warn about, so clicking Update would put the
+ * old status back.
  *
  * WooCommerce isn't part of the shared environment, so this spec installs a
  * pinned version, switches HPOS on, and uninstalls it with its data after.
@@ -63,10 +64,13 @@ function createOrder() {
  *
  * @param {import('@playwright/test').Page} page    The page.
  * @param {string}                          orderId The order ID.
+ * @param {boolean}                         hpos    Whether HPOS is on, which moves the order to its own screen.
  */
-async function openOrder( page, orderId ) {
+async function openOrder( page, orderId, hpos = true ) {
 	await page.goto(
-		`/wp-admin/admin.php?page=wc-orders&action=edit&id=${ orderId }`
+		hpos
+			? `/wp-admin/admin.php?page=wc-orders&action=edit&id=${ orderId }`
+			: `/wp-admin/post.php?post=${ orderId }&action=edit`
 	);
 	await page.waitForFunction(
 		() =>
@@ -200,5 +204,71 @@ test.describe( 'Presence for WooCommerce Orders', () => {
 		await expect( page.locator( names ) ).toHaveText( MANAGER.displayName );
 
 		await managerContext.close();
+	} );
+
+	test.describe( 'with HPOS off', () => {
+		test.beforeAll( () => {
+			// HPOS won't switch off while orders saved under it are unsynced.
+			wpCli( 'wc hpos sync' );
+			wpCli( 'wc hpos disable' );
+		} );
+
+		test.afterAll( () => {
+			wpCli( 'wc hpos sync' );
+			wpCli( 'wc hpos enable' );
+		} );
+
+		test( 'names the shop manager who changes an order from the Orders list, even to whoever last updated it', async ( {
+			page,
+			browser,
+		} ) => {
+			const orderId = createOrder();
+			await openOrder( page, orderId, false );
+
+			// Presence API's own key for a post credits a save to whoever last clicked Update, which would hide this warning from them.
+			await Promise.all( [
+				page.waitForURL( /[?&]message=/ ),
+				page.locator( 'button.save_order' ).click(),
+			] );
+			await openOrder( page, orderId, false );
+			await page.evaluate( () => wp.heartbeat.connectNow() );
+
+			const managerContext = await logInManager( browser );
+			const manager = managerContext.pages()[ 0 ];
+			await openOrder( manager, orderId, false );
+
+			const status = '.presence-woo-orders-viewers [role="status"]';
+			await Promise.all( [
+				expect( manager.locator( status ) ).toHaveText(
+					'Also on this order: admin',
+					{ timeout: 8000 }
+				),
+				manager.evaluate( () => wp.heartbeat.connectNow() ),
+			] );
+			await Promise.all( [
+				expect( page.locator( status ) ).toHaveText(
+					`Also on this order: ${ MANAGER.displayName }`,
+					{ timeout: 8000 }
+				),
+				page.evaluate( () => wp.heartbeat.connectNow() ),
+			] );
+
+			await manager.goto( '/wp-admin/edit.php?post_type=shop_order' );
+			const markProcessing = await manager
+				.locator( `#post-${ orderId } .wc-action-button-processing` )
+				.getAttribute( 'href' );
+			await manager.goto( markProcessing );
+			await managerContext.close();
+
+			await Promise.all( [
+				expect(
+					page.locator( '.wp-presence-stale-notice' )
+				).toContainText(
+					`${ MANAGER.displayName } updated this screen`,
+					{ timeout: 8000 }
+				),
+				page.evaluate( () => wp.heartbeat.connectNow() ),
+			] );
+		} );
 	} );
 } );

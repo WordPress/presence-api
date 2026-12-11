@@ -23,6 +23,13 @@ class WP_Test_Presence_Woo_Orders_Screen_Key extends WP_Presence_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		wp_set_current_user( self::$admin_id );
+		// With HPOS off WooCommerce edits orders on post.php, which needs the post type registered.
+		register_post_type( 'shop_order', array( 'show_ui' => true ) );
+	}
+
+	public function tear_down() {
+		unregister_post_type( 'shop_order' );
+		parent::tear_down();
 	}
 
 	/**
@@ -57,8 +64,18 @@ class WP_Test_Presence_Woo_Orders_Screen_Key extends WP_Presence_UnitTestCase {
 	}
 
 	/**
-	 * With HPOS off the order is a post, which Presence API already keys.
+	 * With HPOS off the order is a post, but its screen still takes the order's key, so a save names whoever changed it.
 	 *
+	 * @covers ::wp_presence_woo_orders_current_screen_key
+	 */
+	public function test_keys_the_post_edit_screen_of_an_order_by_its_order() {
+		set_current_screen( 'shop_order' );
+		$_GET['post'] = '72';
+
+		$this->assertSame( 'wc/order/72', wp_presence_current_screen_key() );
+	}
+
+	/**
 	 * @covers ::wp_presence_woo_orders_current_screen_key
 	 */
 	public function test_leaves_other_screens_to_presence_api() {

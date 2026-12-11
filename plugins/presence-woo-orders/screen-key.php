@@ -41,45 +41,27 @@ function wp_presence_woo_orders_screen_order_id( $screen ) {
 }
 
 /**
- * Gives the HPOS order edit screen its order's key.
+ * Gives an order's edit screen its order's key, with HPOS on or off.
  *
- * With HPOS off the order is edited on `post.php`, which Presence API already keys as `post/{id}`.
+ * With HPOS off the order is a post, but Presence API's `post/{id}` key names whoever last clicked Update rather than whoever changed the order.
  *
  * @param string    $key    Screen key Presence API computed, or '' when none applies.
  * @param WP_Screen $screen Current screen.
  * @return string The screen key.
  */
 function wp_presence_woo_orders_current_screen_key( $key, $screen ) {
-	if ( 'woocommerce_page_wc-orders' !== $screen->id ) {
-		return $key;
-	}
-
 	$order_id = wp_presence_woo_orders_screen_order_id( $screen );
 
 	return $order_id ? wp_presence_woo_orders_screen_key( $order_id ) : $key;
 }
 
 /**
- * Whether WooCommerce stores orders in its own tables (HPOS).
- *
- * @return bool True when HPOS is on.
- */
-function wp_presence_woo_orders_hpos_enabled() {
-	return class_exists( \Automattic\WooCommerce\Utilities\OrderUtil::class ) && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
-}
-
-/**
- * Marks an HPOS order's screen stale whenever the order saves, including refunds.
+ * Marks an order's screen stale whenever the order saves, including refunds.
  *
  * Every save counts, not only ones from wp-admin, since a payment or the REST API can change an order someone has open.
  *
  * @param int $order_id Order ID.
  */
 function wp_presence_woo_orders_on_update_order( $order_id ) {
-	// With HPOS off the order is a post, whose screen Presence API already marks stale.
-	if ( ! wp_presence_woo_orders_hpos_enabled() ) {
-		return;
-	}
-
 	wp_presence_bump_screen_revision( wp_presence_woo_orders_screen_key( $order_id ) );
 }
