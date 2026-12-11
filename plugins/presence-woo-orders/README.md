@@ -33,4 +33,6 @@ It calls only these Presence API functions and filters:
 
 The room follows [Custom rooms](../../README.md#custom-rooms): the order screen sends its own Heartbeat key, `presence-woo-orders`, and the handler checks `edit_shop_orders` before it joins. Names and avatar URLs are set as text and attributes, never as HTML, and a closed tab drops off the list once its row expires.
 
+Presence API lets anyone who edits any post type read or mark a plugin's screen key, so the plugin limits an order's to people with `edit_shop_orders`, in Heartbeat and on the `screen-revisions/stale` route.
+
 With HPOS off the order is still a post, but its screen takes `wc/order/{id}` instead of Presence API's `post/{id}`, which credits a save to whoever last clicked Update, so a status change from the Orders list would name the wrong person, or not warn them at all.

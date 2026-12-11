@@ -24,6 +24,8 @@ add_action(
 
 		add_filter( 'wp_presence_current_screen_key', 'wp_presence_woo_orders_current_screen_key', 10, 2 );
 		add_action( 'woocommerce_update_order', 'wp_presence_woo_orders_on_update_order' );
+		add_filter( 'heartbeat_received', 'wp_presence_woo_orders_withhold_screen_revision', 13 );
+		add_filter( 'rest_request_before_callbacks', 'wp_presence_woo_orders_guard_stale_route', 10, 3 );
 		add_action( 'admin_enqueue_scripts', 'wp_presence_woo_orders_enqueue_order_room' );
 		add_filter( 'heartbeat_received', 'wp_presence_woo_orders_heartbeat_received', 10, 2 );
 	}
