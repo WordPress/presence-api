@@ -30,17 +30,14 @@
 	flex-shrink: 0;
 }
 
-/*
- * WooCommerce's later `.woocommerce-embed-page .notice` padding would let the
- * dismiss button cover Reload.
- */
+/* WooCommerce's `.woocommerce-embed-page .notice` padding hides Reload. */
 .wp-core-ui .notice.is-dismissible.wp-presence-stale-notice {
-	padding-right: 48px;
+	padding-inline-end: 48px;
 }
 
 @media screen and (max-width: 782px) {
 
 	.wp-core-ui .notice.is-dismissible.wp-presence-stale-notice {
-		padding-right: 46px;
+		padding-inline-end: 46px;
 	}
 }
