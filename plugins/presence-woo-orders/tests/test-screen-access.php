@@ -71,6 +71,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 
 	/**
 	 * @covers ::wp_presence_woo_orders_withhold_screen_revision
+	 * @covers ::wp_presence_woo_orders_is_order_screen_key
 	 */
 	public function test_heartbeat_withholds_who_changed_an_order_from_someone_who_cant_edit_orders() {
 		wp_set_current_user( self::$manager_id );
@@ -119,6 +120,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 
 	/**
 	 * @covers ::wp_presence_woo_orders_guard_stale_route
+	 * @covers ::wp_presence_woo_orders_is_order_screen_key
 	 */
 	public function test_rest_leaves_other_plugins_keys_to_presence_api() {
 		$this->assertSame( 200, $this->mark_stale( self::$contributor_id, 'my-plugin/thing/1' )->get_status() );

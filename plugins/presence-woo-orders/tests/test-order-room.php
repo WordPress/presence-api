@@ -119,6 +119,7 @@ class WP_Test_Presence_Woo_Orders_Order_Room extends WP_Presence_UnitTestCase {
 
 	/**
 	 * @covers ::wp_presence_woo_orders_heartbeat_received
+	 * @covers ::wp_presence_woo_orders_room
 	 */
 	public function test_writes_a_row_in_the_orders_room() {
 		$this->tick( self::$first_id, 72 );

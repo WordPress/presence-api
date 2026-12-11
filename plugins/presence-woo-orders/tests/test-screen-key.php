@@ -77,6 +77,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Key extends WP_Presence_UnitTestCase {
 
 	/**
 	 * @covers ::wp_presence_woo_orders_current_screen_key
+	 * @covers ::wp_presence_woo_orders_screen_order_id
 	 */
 	public function test_leaves_other_screens_to_presence_api() {
 		set_current_screen( 'post' );
