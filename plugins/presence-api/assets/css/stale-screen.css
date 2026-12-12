@@ -29,3 +29,15 @@
 .wp-presence-stale-notice .button-primary {
 	flex-shrink: 0;
 }
+
+/* WooCommerce's `.woocommerce-embed-page .notice` padding hides Reload. */
+.wp-core-ui .notice.is-dismissible.wp-presence-stale-notice {
+	padding-inline-end: 48px;
+}
+
+@media screen and (max-width: 782px) {
+
+	.wp-core-ui .notice.is-dismissible.wp-presence-stale-notice {
+		padding-inline-end: 46px;
+	}
+}
