@@ -6,11 +6,14 @@ const assert = require( 'node:assert/strict' );
 const run = require( './aggregate-props.js' );
 const {
 	findCutoff,
-	parsePropsNames,
+	parseCoAuthors,
+	coAuthorSlugs,
 	parseUnlinkedLogins,
 	resolveWPOrgLogins,
 	isPropsBotComment,
-	sortProps,
+	dedupeCoAuthors,
+	maintainersFrom,
+	maintainersLast,
 	buildComment,
 	MARKER,
 } = run;
@@ -76,13 +79,16 @@ function makeEnv( overrides = {} ) {
 	};
 }
 
-// Reproduces the layout commentProps() emits in WordPress/props-bot-action,
-// including its habit of dropping the SVN block when nobody is linked.
-function propsBotBody( { svn = [], unlinked = [] } = {} ) {
+function coAuthor( slug, login = slug ) {
+	return `Co-authored-by: ${ login } <${ slug }@git.wordpress.org>`;
+}
+
+// Reproduces what commentProps() in WordPress/props-bot-action posts for the default `git` format.
+function propsBotBody( { linked = [], unlinked = [] } = {} ) {
 	let body =
+		'<!-- props-bot -->\n' +
 		'The following accounts have interacted with this PR and/or linked issues.' +
-		' I will continue to update these lists as activity occurs. You can also' +
-		' manually ask me to refresh this list by adding the `props-bot` label.\n\n';
+		' I will continue to update these lists as activity occurs.\n\n';
 
 	if ( unlinked.length > 0 ) {
 		body +=
@@ -94,15 +100,23 @@ function propsBotBody( { svn = [], unlinked = [] } = {} ) {
 			' to ensure your work is properly credited in WordPress releases.\n\n';
 	}
 
-	if ( svn.length > 0 ) {
-		body +=
-			'Core Committers: Use this line as a base for the props when committing in SVN:\n' +
-			'```\nProps ' +
-			svn.join( ', ' ) +
-			'.\n```\n\n';
+	body +=
+		"If you're merging code through a pull request on GitHub, copy and paste the following into the bottom of the merge commit message.\n\n" +
+		'```\n';
+	if ( unlinked.length > 0 ) {
+		body += 'Unlinked contributors: ' + unlinked.join( ', ' ) + '.\n\n';
 	}
+	body += linked.map( ( slug ) => coAuthor( slug ) ).join( '\n' );
+	body += '\n```\n\n';
 
-	return body;
+	return (
+		body +
+		"**To understand the WordPress project's expectations around crediting contributors, please [review the Contributor Attribution page in the Core Handbook](https://make.wordpress.org/core/handbook/best-practices/contributor-attribution-props/).**\n" +
+		'\n---\n\n<details>\n<summary>Props Bot commands</summary>\n<br />\n\n' +
+		'You can trigger Props Bot actions by commenting on this PR:\n\n' +
+		'- `@propsbot add <username>` to give props to a GitHub or WordPress.org user. Requires write access.\n\n' +
+		'</details>\n'
+	);
 }
 
 // `slugs` maps a GitHub login to the WordPress.org slug it now resolves to.
@@ -122,41 +136,57 @@ function fakeLookup( slugs = {}, { ok = true, status = 200 } = {} ) {
 }
 
 // ---------------------------------------------------------------------------
-// parsePropsNames
+// parseCoAuthors
 // ---------------------------------------------------------------------------
 
-test( 'parsePropsNames: extracts a single name', () => {
-	assert.deepEqual( parsePropsNames( 'Props alice.' ), [ 'alice' ] );
+test( 'parseCoAuthors: returns each Co-authored-by line', () => {
+	assert.deepEqual(
+		parseCoAuthors( propsBotBody( { linked: [ 'alice', 'bob' ] } ) ),
+		[ coAuthor( 'alice' ), coAuthor( 'bob' ) ]
+	);
 } );
 
-test( 'parsePropsNames: extracts multiple comma-separated names', () => {
-	assert.deepEqual( parsePropsNames( 'Props alice, bob, carol.' ), [
-		'alice',
-		'bob',
-		'carol',
-	] );
+test( 'parseCoAuthors: returns empty array when nobody is credited', () => {
+	assert.deepEqual(
+		parseCoAuthors( propsBotBody( { unlinked: [ 'alice-gh' ] } ) ),
+		[]
+	);
 } );
 
-test( 'parsePropsNames: returns empty array when no Props line is present', () => {
-	assert.deepEqual( parsePropsNames( 'No props here.' ), [] );
-} );
-
-test( 'parsePropsNames: handles Props line embedded in a longer comment body', () => {
+test( 'parseCoAuthors: skips a line whose address is not a WordPress.org one', () => {
 	const body = [
-		'Thank you for the contribution!',
-		'',
-		'Props alice, bob.',
-		'',
-		'## Unlinked Accounts',
+		coAuthor( 'alice' ),
+		'Co-authored-by: Carol <[redacted]>',
+		'Co-authored-by: dave <dave@example.com>',
 	].join( '\n' );
-	assert.deepEqual( parsePropsNames( body ), [ 'alice', 'bob' ] );
+	assert.deepEqual( parseCoAuthors( body ), [ coAuthor( 'alice' ) ] );
 } );
 
-test( 'parsePropsNames: trims whitespace around names', () => {
-	assert.deepEqual( parsePropsNames( 'Props  alice ,  bob .' ), [
-		'alice',
-		'bob',
+test( 'parseCoAuthors: reads the Props line of a comment posted before the switch', () => {
+	const body =
+		'Core Committers: Use this line as a base for the props when committing in SVN:\n' +
+		'```\nProps alice, bob.\n```\n';
+	assert.deepEqual( parseCoAuthors( body ), [
+		coAuthor( 'alice' ),
+		coAuthor( 'bob' ),
 	] );
+} );
+
+test( 'parseCoAuthors: does not read the "Props Bot commands" heading as a Props line', () => {
+	assert.deepEqual( parseCoAuthors( propsBotBody() ), [] );
+} );
+
+// ---------------------------------------------------------------------------
+// coAuthorSlugs
+// ---------------------------------------------------------------------------
+
+test( 'coAuthorSlugs: returns the WordPress.org username from each line', () => {
+	assert.deepEqual(
+		coAuthorSlugs(
+			[ coAuthor( 'alice', 'alice-gh' ), coAuthor( 'bob' ) ].join( '\n' )
+		),
+		[ 'alice', 'bob' ]
+	);
 } );
 
 // ---------------------------------------------------------------------------
@@ -165,7 +195,7 @@ test( 'parsePropsNames: trims whitespace around names', () => {
 
 test( 'parseUnlinkedLogins: extracts the logins, stripping the @ and ignoring the period in WordPress.org', () => {
 	const body = propsBotBody( {
-		svn: [ 'joefusco' ],
+		linked: [ 'joefusco' ],
 		unlinked: [ 'alice-gh', 'bob', 'carol99' ],
 	} );
 	assert.deepEqual( parseUnlinkedLogins( body ), [
@@ -177,7 +207,7 @@ test( 'parseUnlinkedLogins: extracts the logins, stripping the @ and ignoring th
 
 test( 'parseUnlinkedLogins: returns empty array when there is no unlinked section', () => {
 	assert.deepEqual(
-		parseUnlinkedLogins( propsBotBody( { svn: [ 'alice' ] } ) ),
+		parseUnlinkedLogins( propsBotBody( { linked: [ 'alice' ] } ) ),
 		[]
 	);
 } );
@@ -187,10 +217,8 @@ test( 'parseUnlinkedLogins: returns empty array when there is no unlinked sectio
 // ---------------------------------------------------------------------------
 
 test( 'isPropsBotComment: matches a comment that only has an unlinked section', () => {
-	// props-bot omits the SVN block when nobody is linked, so there is no
-	// "Props " anywhere in the body.
 	const body = propsBotBody( { unlinked: [ 'alice-gh' ] } );
-	assert.ok( ! body.includes( 'Props ' ) );
+	assert.ok( ! body.includes( 'Co-authored-by: ' ) );
 	assert.ok( isPropsBotComment( propsComment( body ) ) );
 } );
 
@@ -198,14 +226,14 @@ test( 'isPropsBotComment: matches a comment that only has an unlinked section', 
 // resolveWPOrgLogins
 // ---------------------------------------------------------------------------
 
-test( 'resolveWPOrgLogins: returns slugs for logins that resolve and drops the rest', async () => {
+test( 'resolveWPOrgLogins: returns a Co-authored-by line for logins that resolve and drops the rest', async () => {
 	const fetchImpl = fakeLookup( { 'alice-gh': 'alice' } );
 	assert.deepEqual(
 		await resolveWPOrgLogins( [ 'alice-gh', 'bob' ], {
 			userAgent: 'test',
 			fetchImpl,
 		} ),
-		[ 'alice' ]
+		[ coAuthor( 'alice', 'alice-gh' ) ]
 	);
 } );
 
@@ -264,46 +292,52 @@ test( 'findCutoff: returns undefined when there is no published release', () => 
 } );
 
 // ---------------------------------------------------------------------------
-// sortProps
+// dedupeCoAuthors
 // ---------------------------------------------------------------------------
 
-test( 'sortProps: deduplicates repeated names', () => {
-	assert.deepEqual( sortProps( [ 'alice', 'bob', 'alice' ], '' ), [
-		'alice',
-		'bob',
-	] );
-} );
-
-test( 'sortProps: moves sortLast to the end', () => {
+test( 'dedupeCoAuthors: keeps the first line for each email', () => {
 	assert.deepEqual(
-		sortProps( [ 'alice', 'maintainer', 'bob' ], 'maintainer' ),
-		[ 'alice', 'bob', 'maintainer' ]
+		dedupeCoAuthors( [
+			coAuthor( 'alice', 'alice-gh' ),
+			coAuthor( 'bob' ),
+			coAuthor( 'alice' ),
+		] ),
+		[ coAuthor( 'alice', 'alice-gh' ), coAuthor( 'bob' ) ]
 	);
 } );
 
-test( 'sortProps: leaves order unchanged when sortLast is not in the list', () => {
-	assert.deepEqual( sortProps( [ 'alice', 'bob' ], 'maintainer' ), [
-		'alice',
-		'bob',
-	] );
+// ---------------------------------------------------------------------------
+// maintainersFrom / maintainersLast
+// ---------------------------------------------------------------------------
+
+test( 'maintainersFrom: splits, trims and lowercases the list', () => {
+	assert.deepEqual( maintainersFrom( ' Alice, bob ,' ), [ 'alice', 'bob' ] );
+	assert.deepEqual( maintainersFrom( undefined ), [] );
 } );
 
-test( 'sortProps: leaves order unchanged when sortLast is empty string', () => {
-	assert.deepEqual( sortProps( [ 'alice', 'bob', 'carol' ], '' ), [
-		'alice',
-		'bob',
-		'carol',
-	] );
-} );
-
-test( 'sortProps: deduplicates before applying sortLast', () => {
+test( 'maintainersLast: moves maintainers to the end in the listed order', () => {
 	assert.deepEqual(
-		sortProps(
-			[ 'maintainer', 'alice', 'maintainer', 'bob' ],
-			'maintainer'
+		maintainersLast(
+			[
+				coAuthor( 'second' ),
+				coAuthor( 'alice' ),
+				coAuthor( 'first', 'first-gh' ),
+				coAuthor( 'bob' ),
+			],
+			[ 'first', 'second' ]
 		),
-		[ 'alice', 'bob', 'maintainer' ]
+		[
+			coAuthor( 'alice' ),
+			coAuthor( 'bob' ),
+			coAuthor( 'first', 'first-gh' ),
+			coAuthor( 'second' ),
+		]
 	);
+} );
+
+test( 'maintainersLast: leaves the order alone when no maintainer is listed', () => {
+	const lines = [ coAuthor( 'alice' ), coAuthor( 'bob' ) ];
+	assert.deepEqual( maintainersLast( lines, [] ), lines );
 } );
 
 // ---------------------------------------------------------------------------
@@ -311,28 +345,27 @@ test( 'sortProps: deduplicates before applying sortLast', () => {
 // ---------------------------------------------------------------------------
 
 test( 'buildComment: starts with the sticky marker', () => {
-	assert.ok( buildComment( [ 'alice', 'bob' ] ).startsWith( MARKER ) );
+	assert.ok( buildComment( [ coAuthor( 'alice' ) ] ).startsWith( MARKER ) );
 } );
 
-test( 'buildComment: formats the Props line correctly', () => {
+test( 'buildComment: puts the lines in a fenced code block', () => {
 	assert.ok(
-		buildComment( [ 'alice', 'bob' ] ).includes( 'Props alice, bob.' )
-	);
-} );
-
-test( 'buildComment: wraps the Props line in a fenced code block', () => {
-	assert.ok(
-		buildComment( [ 'alice', 'bob' ] ).includes(
-			'```\nProps alice, bob.\n```'
+		buildComment( [ coAuthor( 'alice' ), coAuthor( 'bob' ) ] ).includes(
+			'```\n' + coAuthor( 'alice' ) + '\n' + coAuthor( 'bob' ) + '\n```'
 		)
 	);
 } );
 
-test( 'buildComment: keeps the props line parseable by parsePropsNames', () => {
-	assert.deepEqual( parsePropsNames( buildComment( [ 'alice', 'bob' ] ) ), [
-		'alice',
-		'bob',
-	] );
+test( 'buildComment: keeps the usernames readable by coAuthorSlugs', () => {
+	assert.deepEqual(
+		coAuthorSlugs(
+			buildComment( [
+				coAuthor( 'alice', 'alice-gh' ),
+				coAuthor( 'bob' ),
+			] )
+		),
+		[ 'alice', 'bob' ]
+	);
 } );
 
 // ---------------------------------------------------------------------------
@@ -356,7 +389,9 @@ test( 'run: creates a new comment when no sticky comment exists', async () => {
 		github.rest.issues.createComment.mock.calls[ 0 ].arguments[ 0 ];
 	assert.equal( issue_number, RELEASE_PR );
 	assert.ok( body.startsWith( MARKER ) );
-	assert.ok( body.includes( 'Props alice, bob.' ) );
+	assert.ok(
+		body.includes( coAuthor( 'alice' ) + '\n' + coAuthor( 'bob' ) )
+	);
 } );
 
 test( 'run: updates an existing sticky comment', async () => {
@@ -380,7 +415,8 @@ test( 'run: updates an existing sticky comment', async () => {
 	const { comment_id, body } =
 		github.rest.issues.updateComment.mock.calls[ 0 ].arguments[ 0 ];
 	assert.equal( comment_id, 55 );
-	assert.ok( body.includes( 'Props carol.' ) );
+	assert.ok( body.includes( coAuthor( 'carol' ) ) );
+	assert.ok( ! body.includes( 'Props old.' ) );
 } );
 
 test( 'run: skips posting when no merged PRs have props comments', async () => {
@@ -463,7 +499,15 @@ test( 'run: applies PROPS_SORT_LAST and deduplicates across PRs', async () => {
 
 	const body =
 		github.rest.issues.createComment.mock.calls[ 0 ].arguments[ 0 ].body;
-	assert.ok( body.includes( 'Props alice, bob, maintainer.' ) );
+	assert.ok(
+		body.includes(
+			[
+				coAuthor( 'alice' ),
+				coAuthor( 'bob' ),
+				coAuthor( 'maintainer' ),
+			].join( '\n' )
+		)
+	);
 } );
 
 test( 'run: comments on the Presence API release PR, not another plugin release PR', async () => {
@@ -517,7 +561,7 @@ test( 'run: credits a contributor who linked after their pull request merged', a
 			10: [
 				propsComment(
 					propsBotBody( {
-						svn: [ 'joefusco' ],
+						linked: [ 'joefusco' ],
 						unlinked: [ 'alice-gh' ],
 					} )
 				),
@@ -532,12 +576,15 @@ test( 'run: credits a contributor who linked after their pull request merged', a
 
 	const body =
 		github.rest.issues.createComment.mock.calls[ 0 ].arguments[ 0 ].body;
-	assert.ok( body.includes( 'Props joefusco, alice.' ) );
+	assert.ok(
+		body.includes(
+			coAuthor( 'joefusco' ) + '\n' + coAuthor( 'alice', 'alice-gh' )
+		)
+	);
 } );
 
-test( 'run: credits a contributor whose pull request had no props line at all', async () => {
-	// Nobody on the pull request was linked at merge time, so props-bot wrote an
-	// unlinked section and no SVN block.
+test( 'run: credits a contributor whose pull request credited nobody at all', async () => {
+	// Nobody on the pull request was linked at merge time, so props-bot wrote no Co-authored-by line.
 	const github = buildGithub( {
 		prs: [ makePR( 10, 'feature/foo' ) ],
 		commentsByPR: {
@@ -555,7 +602,7 @@ test( 'run: credits a contributor whose pull request had no props line at all', 
 	assert.equal( github.rest.issues.createComment.mock.calls.length, 1 );
 	const body =
 		github.rest.issues.createComment.mock.calls[ 0 ].arguments[ 0 ].body;
-	assert.ok( body.includes( 'Props alice.' ) );
+	assert.ok( body.includes( coAuthor( 'alice', 'alice-gh' ) ) );
 } );
 
 test( 'run: posts nothing when every contributor is still unlinked', async () => {
@@ -586,7 +633,7 @@ test( 'run: does not call WordPress.org when nobody is unlinked', async () => {
 	const github = buildGithub( {
 		prs: [ makePR( 10, 'feature/foo' ) ],
 		commentsByPR: {
-			10: [ propsComment( propsBotBody( { svn: [ 'alice' ] } ) ) ],
+			10: [ propsComment( propsBotBody( { linked: [ 'alice' ] } ) ) ],
 			[ RELEASE_PR ]: [],
 		},
 	} );
@@ -606,7 +653,7 @@ test( 'run: still posts known props when the WordPress.org lookup fails', async 
 			10: [
 				propsComment(
 					propsBotBody( {
-						svn: [ 'joefusco' ],
+						linked: [ 'joefusco' ],
 						unlinked: [ 'alice-gh' ],
 					} )
 				),
@@ -628,7 +675,7 @@ test( 'run: still posts known props when the WordPress.org lookup fails', async 
 	assert.equal( core.setFailed.mock.calls.length, 0 );
 	const body =
 		github.rest.issues.createComment.mock.calls[ 0 ].arguments[ 0 ].body;
-	assert.ok( body.includes( 'Props joefusco.' ) );
+	assert.ok( body.includes( coAuthor( 'joefusco' ) ) );
 } );
 
 test( 'run: asks WordPress.org about each unlinked login only once', async () => {
@@ -638,7 +685,7 @@ test( 'run: asks WordPress.org about each unlinked login only once', async () =>
 			10: [
 				propsComment(
 					propsBotBody( {
-						svn: [ 'joefusco' ],
+						linked: [ 'joefusco' ],
 						unlinked: [ 'alice-gh' ],
 					} )
 				),
@@ -646,7 +693,7 @@ test( 'run: asks WordPress.org about each unlinked login only once', async () =>
 			11: [
 				propsComment(
 					propsBotBody( {
-						svn: [ 'joefusco' ],
+						linked: [ 'joefusco' ],
 						unlinked: [ 'alice-gh' ],
 					} )
 				),

@@ -11,7 +11,7 @@
 const fs = require( 'fs' );
 const https = require( 'https' );
 
-const { MARKER, parsePropsNames } = require( './aggregate-props.js' );
+const { MARKER, coAuthorSlugs } = require( './aggregate-props.js' );
 
 const readmeFile = process.argv[ 2 ] || 'readme.txt';
 const prNumber = process.env.PR_NUMBER;
@@ -63,9 +63,11 @@ async function main() {
 		return;
 	}
 
-	const incoming = parsePropsNames( propsComment.body );
+	const incoming = coAuthorSlugs( propsComment.body );
 	if ( ! incoming.length ) {
-		console.log( 'Props line is empty — skipping.' );
+		console.log(
+			'No Co-authored-by lines in the props comment — skipping.'
+		);
 		return;
 	}
 
