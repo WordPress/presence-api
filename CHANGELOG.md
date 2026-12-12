@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.21.1](https://github.com/WordPress/presence-api/compare/v0.21.0...v0.21.1) (2026-12-12)
+
+
+### Dependencies
+
+* **deps-dev:** bump @playwright/test from 1.65.0 to 1.65.2 ([#999](https://github.com/WordPress/presence-api/issues/999)) ([1c64048](https://github.com/WordPress/presence-api/commit/1c64048946f327562124644032a1d3d207e3ddfb))
+* **deps-dev:** bump @wordpress/scripts from 37.1.0 to 37.2.0 ([#1000](https://github.com/WordPress/presence-api/issues/1000)) ([c9301f6](https://github.com/WordPress/presence-api/commit/c9301f6de7ec4ef52928f69a079b33b38971455a))
+* **deps-dev:** bump @wordpress/theme from 4.0.0 to 5.1.0 ([#997](https://github.com/WordPress/presence-api/issues/997)) ([ab58d2f](https://github.com/WordPress/presence-api/commit/ab58d2f8f5d57e86ed66fd4485e95dfb9510282c))
+* **deps-dev:** bump globals from 17.14.0 to 17.15.0 ([#1001](https://github.com/WordPress/presence-api/issues/1001)) ([a2655d1](https://github.com/WordPress/presence-api/commit/a2655d1d70f5be9f74b845facef4de1c512cf854))
+* **deps-dev:** bump vite from 8.3.8 to 8.4.1 ([#1002](https://github.com/WordPress/presence-api/issues/1002)) ([aec914f](https://github.com/WordPress/presence-api/commit/aec914f574c29d4911271679142a7236d7f3a9b5))
+* **deps-dev:** update WP-CLI from 2.12 to 3.0 ([#988](https://github.com/WordPress/presence-api/issues/988)) ([dca0d9b](https://github.com/WordPress/presence-api/commit/dca0d9b8f19b6cf9fa81fe148aa6343649122deb))
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#998](https://github.com/WordPress/presence-api/issues/998)) ([33177b8](https://github.com/WordPress/presence-api/commit/33177b84ad296eb312073cd901667e65a916033a))
+* **deps:** bump astral-sh/setup-uv from 10.4.0 to 10.4.2 ([#995](https://github.com/WordPress/presence-api/issues/995)) ([79229cd](https://github.com/WordPress/presence-api/commit/79229cded3776efd8f2b730512f789ceabbe4128))
+* **deps:** bump crate-ci/typos from 1.52.2 to 1.53.0 ([#996](https://github.com/WordPress/presence-api/issues/996)) ([be2b0b9](https://github.com/WordPress/presence-api/commit/be2b0b9e8821ef4139aeed5f57d2d5d53effa5d3))
+
 ## [0.21.0](https://github.com/WordPress/presence-api/compare/v0.20.2...v0.21.0) (2026-12-04)
 
 
