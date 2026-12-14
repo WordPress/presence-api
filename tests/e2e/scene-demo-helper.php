@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Starts the scene named in `?presence_scene=`, then drops the argument so a reload does not start it again.
+ *
+ * A scene that writes a post in its first second lands in that post's editor, since the post does not exist until the scene plays.
  */
 function presence_demo_start_scene() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only the blueprint's landing page sets it.
@@ -22,8 +24,23 @@ function presence_demo_start_scene() {
 		return;
 	}
 
-	wp_presence_scene_start( sanitize_key( wp_unslash( $_GET['presence_scene'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	wp_safe_redirect( remove_query_arg( 'presence_scene' ) );
+	$to = remove_query_arg( 'presence_scene' );
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( is_array( wp_presence_scene_start( sanitize_key( wp_unslash( $_GET['presence_scene'] ) ) ) ) ) {
+		$run = wp_presence_scene_locked(
+			function ( $run ) {
+				return is_array( $run ) ? wp_presence_scene_play( $run ) : $run;
+			}
+		);
+
+		$post_id = is_array( $run ) ? (int) reset( $run['posts'] ) : 0;
+		if ( $post_id && current_user_can( 'edit_post', $post_id ) ) {
+			$to = get_edit_post_link( $post_id, 'raw' );
+		}
+	}
+
+	wp_safe_redirect( $to );
 	exit;
 }
 add_action( 'admin_init', 'presence_demo_start_scene' );
