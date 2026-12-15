@@ -11,7 +11,7 @@
 	/* Core lifts .page-title-action as much, so they line up with it. */
 	top: -3px;
 	align-items: center;
-	margin-left: 8px;
+	margin-inline-start: 8px;
 	vertical-align: middle;
 }
 
@@ -30,11 +30,11 @@
 }
 
 .presence-woo-orders-faces img + img {
-	margin-left: -6px;
+	margin-inline-start: -6px;
 }
 
 .presence-woo-orders-names {
-	margin-left: 6px;
+	margin-inline-start: 6px;
 	color: #50575e;
 	font-size: 13px;
 }
