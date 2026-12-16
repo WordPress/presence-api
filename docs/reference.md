@@ -353,6 +353,15 @@ Filters the screen key used to track stale-screen state.
 
 <sub>Filter · since 0.1.3 · [`screen-revisions.php`](https://github.com/WordPress/presence-api/blob/main/plugins/presence-api/includes/screen-revisions.php)</sub>
 
+### `wp_presence_current_user_can_access_screen`
+
+Filters whether the current user can read a screen key's revision and mark it stale.
+
+- `$can_access` (`bool`): Whether the user has access. A custom key defaults to anyone who can edit any post type.
+- `$screen_key` (`string`): Normalized screen key.
+
+<sub>Filter · since 0.22.0 · [`screen-revisions.php`](https://github.com/WordPress/presence-api/blob/main/plugins/presence-api/includes/screen-revisions.php)</sub>
+
 ### `wp_presence_default_ttl`
 
 Filters the presence TTL (time-to-live) used when a caller names no window.

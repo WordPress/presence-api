@@ -373,6 +373,17 @@ add_filter( 'wp_presence_current_screen_key', function( $key, $screen ) {
 
 Keys are slash-separated like rooms. The filter cuts them to 191 characters (`WP_PRESENCE_SCREEN_KEY_LIMIT`), while the REST route behind `wp.presence.markScreenStale()` rejects longer keys and any characters other than lowercase letters, digits, `/`, `_` and `-`, so pass it the same key.
 
+#### `wp_presence_current_user_can_access_screen`
+Whether the current user can read a screen key's revision and mark it stale. Default: the screen's own capability for core keys, `manage_options` for `options/` keys, and anyone who can edit any post type for other custom keys. It runs for every key, so return `$can_access` for keys that aren't yours.
+```php
+add_filter( 'wp_presence_current_user_can_access_screen', function( $can_access, $screen_key ) {
+    if ( 0 === strpos( $screen_key, 'my-plugin/report/' ) ) {
+        return current_user_can( 'view_my_plugin_reports' );
+    }
+    return $can_access; // Leave other screens untouched.
+}, 10, 2 );
+```
+
 #### `wp_presence_editor_state`
 Filters the state saved in an editor's post room row on each tick, so a plugin can add its own data. Keep it stable between ticks, or every tick writes.
 ```php
