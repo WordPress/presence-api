@@ -52,7 +52,7 @@ jobs:
           VERSION="$(node -p "require('playwright/package.json').version")"
           IMAGE="${ImageOS:-unknown}-${ImageVersion:-unknown}"
           # Broadest first, so each restore fallback is a prefix of the key.
-          ANY="playwright-apt--os-${RUNNER_OS}--arch-${RUNNER_ARCH}--"
+          ANY="films-apt--os-${RUNNER_OS}--arch-${RUNNER_ARCH}--"
           {
             echo "ANY_PREFIX=${ANY}"
             echo "BROWSER_PREFIX=${ANY}browsers-${BROWSER}--"
@@ -74,7 +74,7 @@ jobs:
             ${{ steps.apt-prepare.outputs.BROWSER_PREFIX }}
             ${{ steps.apt-prepare.outputs.ANY_PREFIX }}
 
-      - name: Install Playwright system dependencies
+      - name: Install the system packages
         id: apt-install
         timeout-minutes: 5
         env:
@@ -90,6 +90,7 @@ jobs:
           sudo cp -r --update=none "$HOME/apt-cache/." /var/cache/apt/archives/
 
           npx playwright install-deps "$BROWSER"
+          sudo apt-get install --yes --no-install-recommends ffmpeg
 
           sudo find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp --update=none -t "$HOME/apt-cache" {} +
           sudo chown -R "$(id -u):$(id -g)" "$HOME/apt-cache"
@@ -111,8 +112,6 @@ jobs:
           BROWSER: ${{ matrix.browser }}
 
       # Every leg tests the development site, so the root config's separate tests environment would only add two containers to boot.
-      - run: sudo apt-get install --yes --no-install-recommends ffmpeg
-
       - name: Skip the tests environment
         run: |
           echo '{ "testsEnvironment": false }' > .wp-env.override.json
