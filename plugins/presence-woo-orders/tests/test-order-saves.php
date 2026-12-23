@@ -25,6 +25,8 @@ class WP_Test_Presence_Woo_Orders_Order_Saves extends WP_Presence_UnitTestCase {
 
 	public static function wpSetUpBeforeClass( WP_UnitTest_Factory $factory ) {
 		self::$admin_id   = $factory->user->create( array( 'role' => 'administrator' ) );
+		// WooCommerce isn't installed here to grant its capabilities.
+		get_userdata( self::$admin_id )->add_cap( 'edit_shop_orders' );
 		self::$manager_id = $factory->user->create( array( 'role' => 'editor' ) );
 	}
 

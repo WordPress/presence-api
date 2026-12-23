@@ -6,7 +6,7 @@
  * viewer is one person, so this plays Sam Manager: it keeps Sam on the demo
  * order, and adds a button that changes the order's status as Sam.
  *
- * This file ships only with that blueprint; it is not part of the plugin.
+ * The plugin never loads it; only the blueprint does.
  *
  * @package Presence_API_Demo
  */

@@ -58,19 +58,18 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 	 *
 	 * @param int    $user_id    User ID.
 	 * @param string $screen_key Screen key.
-	 * @param string $route      Route, which WordPress matches whatever its case.
 	 * @return WP_REST_Response The response.
 	 */
-	private function mark_stale( $user_id, $screen_key, $route = '/wp-presence/v1/presence/screen-revisions/stale' ) {
+	private function mark_stale( $user_id, $screen_key ) {
 		wp_set_current_user( $user_id );
-		$request = new WP_REST_Request( 'POST', $route );
+		$request = new WP_REST_Request( 'POST', '/wp-presence/v1/presence/screen-revisions/stale' );
 		$request->set_param( 'screen_key', $screen_key );
 
 		return rest_do_request( $request );
 	}
 
 	/**
-	 * @covers ::wp_presence_woo_orders_withhold_screen_revision
+	 * @covers ::wp_presence_woo_orders_can_access_screen
 	 * @covers ::wp_presence_woo_orders_is_order_screen_key
 	 */
 	public function test_heartbeat_withholds_who_changed_an_order_from_someone_who_cant_edit_orders() {
@@ -81,7 +80,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 	}
 
 	/**
-	 * @covers ::wp_presence_woo_orders_withhold_screen_revision
+	 * @covers ::wp_presence_woo_orders_can_access_screen
 	 */
 	public function test_heartbeat_tells_someone_who_can_edit_orders_who_changed_it() {
 		wp_set_current_user( self::$manager_id );
@@ -95,7 +94,7 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 	/**
 	 * Otherwise anyone who edits posts could warn about a change nobody made.
 	 *
-	 * @covers ::wp_presence_woo_orders_guard_stale_route
+	 * @covers ::wp_presence_woo_orders_can_access_screen
 	 */
 	public function test_rest_wont_let_someone_who_cant_edit_orders_mark_an_order_stale() {
 		$response = $this->mark_stale( self::$contributor_id, 'wc/order/72' );
@@ -105,21 +104,14 @@ class WP_Test_Presence_Woo_Orders_Screen_Access extends WP_Presence_UnitTestCase
 	}
 
 	/**
-	 * @covers ::wp_presence_woo_orders_guard_stale_route
-	 */
-	public function test_rest_wont_be_sidestepped_by_the_routes_case() {
-		$this->assertSame( 403, $this->mark_stale( self::$contributor_id, 'wc/order/72', '/WP-Presence/v1/Presence/Screen-Revisions/Stale' )->get_status() );
-	}
-
-	/**
-	 * @covers ::wp_presence_woo_orders_guard_stale_route
+	 * @covers ::wp_presence_woo_orders_can_access_screen
 	 */
 	public function test_rest_lets_someone_who_can_edit_orders_mark_an_order_stale() {
 		$this->assertSame( 200, $this->mark_stale( self::$manager_id, 'wc/order/72' )->get_status() );
 	}
 
 	/**
-	 * @covers ::wp_presence_woo_orders_guard_stale_route
+	 * @covers ::wp_presence_woo_orders_can_access_screen
 	 * @covers ::wp_presence_woo_orders_is_order_screen_key
 	 */
 	public function test_rest_leaves_other_plugins_keys_to_presence_api() {

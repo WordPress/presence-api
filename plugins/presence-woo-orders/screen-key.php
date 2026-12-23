@@ -77,41 +77,12 @@ function wp_presence_woo_orders_is_order_screen_key( $screen_key ) {
 }
 
 /**
- * Withholds an order screen's revision, which names who changed it, from anyone who can't edit orders.
+ * Limits who may read or mark an order's screen revision, which names who changed it, to people who can edit orders.
  *
- * Runs after Presence API's handler, at 12, which shows a plugin's key to anyone who edits any post type.
- *
- * @param array $response The Heartbeat response.
- * @return array The Heartbeat response.
+ * @param bool   $can_access Whether Presence API would let the current user in.
+ * @param string $screen_key Normalized screen key.
+ * @return bool Whether the current user may read or mark the key.
  */
-function wp_presence_woo_orders_withhold_screen_revision( $response ) {
-	if ( isset( $response['presence-screen-rev']['key'] ) && wp_presence_woo_orders_is_order_screen_key( $response['presence-screen-rev']['key'] ) && ! current_user_can( 'edit_shop_orders' ) ) {
-		unset( $response['presence-screen-rev'] );
-	}
-
-	return $response;
-}
-
-/**
- * Refuses to mark an order's screen stale over REST for anyone who can't edit orders.
- *
- * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, usually empty so far.
- * @param array                                            $handler  Route handler.
- * @param WP_REST_Request                                  $request  The request.
- * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed The result, or an error for someone who can't edit orders.
- */
-function wp_presence_woo_orders_guard_stale_route( $response, $handler, $request ) {
-	// By handler, since WordPress matches the path whatever its case.
-	$callback = $handler['callback'] ?? null;
-	$is_stale = is_array( $callback ) && $callback[0] instanceof WP_REST_Presence_Controller && 'bump_screen_revision' === $callback[1];
-
-	if ( ! $is_stale || ! wp_presence_woo_orders_is_order_screen_key( $request->get_param( 'screen_key' ) ) || current_user_can( 'edit_shop_orders' ) ) {
-		return $response;
-	}
-
-	return new WP_Error(
-		'rest_forbidden',
-		__( 'Sorry, you are not allowed to update this order.', 'presence-woo-orders' ),
-		array( 'status' => rest_authorization_required_code() )
-	);
+function wp_presence_woo_orders_can_access_screen( $can_access, $screen_key ) {
+	return wp_presence_woo_orders_is_order_screen_key( $screen_key ) ? current_user_can( 'edit_shop_orders' ) : $can_access;
 }

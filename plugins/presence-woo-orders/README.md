@@ -13,7 +13,7 @@ The plugin adds two things to an order's edit screen, for anyone who can edit or
 
 [![Launch Presence for WooCommerce Orders](https://img.shields.io/badge/Launch-3858E9?style=for-the-badge&logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/WordPress/presence-api/main/blueprint-woo-orders.json)
 
-Opens an order with HPOS on. A Playground tab is one person, so a demo helper plays Sam Manager, who has the order open too. Its button changes the order's status as Sam, and the warning appears within seconds.
+Opens an order with HPOS on. A Playground tab is one person, so a [demo helper](demo-helper.php) plays Sam Manager, who has the order open too. Its button changes the order's status as Sam, and the warning appears within seconds.
 
 ## Setup
 
@@ -30,9 +30,8 @@ It calls only these Presence API functions and filters:
 | `wp_presence_current_screen_key` | Giving an order's edit screen the key `wc/order/{id}`, with HPOS on or off |
 | `wp_presence_bump_screen_revision()` | Marking that key stale on `woocommerce_update_order` |
 | `wp_presence_exchange()` | Joining the order's room, `wc/order:{id}`, and reading who else is in it |
+| `wp_presence_current_user_can_access_screen` | Limiting who can read or mark `wc/order/{id}` to people with `edit_shop_orders` |
 
 The room follows [Custom rooms](../../README.md#custom-rooms): the order screen sends its own Heartbeat key, `presence-woo-orders`, and the handler checks `edit_shop_orders` before it joins. Names and avatar URLs are set as text and attributes, never as HTML, and a closed tab drops off the list once its row expires.
-
-Presence API lets anyone who edits any post type read or mark a plugin's screen key, so the plugin limits an order's to people with `edit_shop_orders`, in Heartbeat and on the `screen-revisions/stale` route.
 
 With HPOS off the order is still a post, but its screen takes `wc/order/{id}` instead of Presence API's `post/{id}`, which credits a save to whoever last clicked Update, so a status change from the Orders list would name the wrong person, or not warn them at all.

@@ -42,6 +42,7 @@ ignore:
   - "plugins/presence-scenes/load.php"
   - "plugins/presence-scenes/uninstall.php"
   - "plugins/presence-woo-orders/load.php"
+  - "plugins/presence-woo-orders/demo-helper.php"
   - "plugins/presence-api/tests/**"
   - "plugins/presence-scenes/tests/**"
   - "plugins/presence-woo-orders/tests/**"

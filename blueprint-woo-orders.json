@@ -40,7 +40,7 @@
 			"path": "/wordpress/wp-content/mu-plugins/woo-orders-demo-helper.php",
 			"data": {
 				"resource": "url",
-				"url": "https://raw.githubusercontent.com/WordPress/presence-api/main/tests/e2e/woo-orders-demo-helper.php"
+				"url": "https://raw.githubusercontent.com/WordPress/presence-api/main/plugins/presence-woo-orders/demo-helper.php"
 			}
 		},
 		{

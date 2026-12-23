@@ -40,6 +40,7 @@
 			<file>plugins/presence-scenes/uninstall.php</file>
 			<directory>plugins/presence-scenes/tests/</directory>
 			<file>plugins/presence-woo-orders/load.php</file>
+			<file>plugins/presence-woo-orders/demo-helper.php</file>
 			<directory>plugins/presence-woo-orders/tests/</directory>
 		</exclude>
 	</coverage>
