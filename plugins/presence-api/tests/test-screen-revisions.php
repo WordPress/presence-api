@@ -882,6 +882,54 @@ class WP_Test_Presence_Screen_Revisions extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Limits `my-plugin/` keys to people who can manage options, as a plugin would.
+	 */
+	private function limit_plugin_screens_to_admins() {
+		add_filter(
+			'wp_presence_current_user_can_access_screen',
+			static function ( $can_access, $screen_key ) {
+				return 0 === strpos( $screen_key, 'my-plugin/' ) ? current_user_can( 'manage_options' ) : $can_access;
+			},
+			10,
+			2
+		);
+	}
+
+	/**
+	 * @covers ::wp_presence_current_user_can_access_screen
+	 * @covers ::wp_presence_screen_heartbeat_received
+	 */
+	public function test_a_plugin_can_withhold_its_screen_from_heartbeat() {
+		wp_presence_bump_screen_revision( 'my-plugin/report/1', self::$admin_id );
+		$ping = array( 'presence-screen-ping' => array( 'key' => 'my-plugin/report/1' ) );
+
+		wp_set_current_user( self::$editor_id );
+		$this->assertArrayHasKey( 'presence-screen-rev', wp_presence_screen_heartbeat_received( array(), $ping, 'my-plugin' ) );
+
+		$this->limit_plugin_screens_to_admins();
+		$this->assertArrayNotHasKey( 'presence-screen-rev', wp_presence_screen_heartbeat_received( array(), $ping, 'my-plugin' ) );
+
+		wp_set_current_user( self::$admin2_id );
+		$this->assertArrayHasKey( 'presence-screen-rev', wp_presence_screen_heartbeat_received( array(), $ping, 'my-plugin' ) );
+	}
+
+	/**
+	 * Someone can have a plugin's screen without being able to edit any post type.
+	 *
+	 * @covers ::wp_presence_current_user_can_access_screen
+	 */
+	public function test_a_plugin_can_open_its_screen_to_someone_who_edits_no_posts() {
+		$user = self::factory()->user->create_and_get( array( 'role' => 'subscriber' ) );
+		$user->add_cap( 'manage_options' );
+		wp_set_current_user( $user->ID );
+		$this->assertFalse( wp_presence_current_user_can_access_screen( 'my-plugin/report/1' ) );
+
+		$this->limit_plugin_screens_to_admins();
+
+		$this->assertTrue( wp_presence_current_user_can_access_screen( 'my-plugin/report/1' ) );
+	}
+
+	/**
 	 * Cron runs as no one on a schedule, so a revision bumped there would name
 	 * a bystander as the actor.
 	 *

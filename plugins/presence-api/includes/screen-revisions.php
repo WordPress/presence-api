@@ -776,39 +776,35 @@ function wp_presence_on_site_users_changed( $user_id, $arg2 = null, $arg3 = null
  */
 function wp_presence_current_user_can_access_screen( $screen_key ) {
 	if ( 'options/privacy' === $screen_key ) {
-		if ( ! current_user_can( 'manage_privacy_options' ) ) {
-			return false;
-		}
+		$can_access = current_user_can( 'manage_privacy_options' );
 	} elseif ( 0 === strpos( $screen_key, 'options/' ) ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return false;
-		}
+		$can_access = current_user_can( 'manage_options' );
 	} elseif ( 0 === strpos( $screen_key, 'network/' ) ) {
-		$cap = 'network/settings' === $screen_key ? 'manage_network_options' : 'manage_sites';
-		if ( ! is_multisite() || ! current_user_can( $cap ) ) {
-			return false;
-		}
+		$cap        = 'network/settings' === $screen_key ? 'manage_network_options' : 'manage_sites';
+		$can_access = is_multisite() && current_user_can( $cap );
 	} elseif ( preg_match( '#^post/(\d+)$#', $screen_key, $m ) ) {
-		if ( ! current_user_can( 'edit_post', (int) $m[1] ) ) {
-			return false;
-		}
+		$can_access = current_user_can( 'edit_post', (int) $m[1] );
 	} elseif ( preg_match( '#^user-edit/(\d+)$#', $screen_key, $m ) ) {
-		if ( ! current_user_can( 'edit_user', (int) $m[1] ) ) {
-			return false;
-		}
+		$can_access = current_user_can( 'edit_user', (int) $m[1] );
 	} elseif ( preg_match( '#^term/([^/]+)/(\d+)$#', $screen_key, $m ) ) {
-		if ( ! current_user_can( 'edit_term', (int) $m[2], $m[1] ) ) {
-			return false;
-		}
+		$can_access = current_user_can( 'edit_term', (int) $m[2], $m[1] );
 	} elseif ( preg_match( '#^comment/(\d+)$#', $screen_key, $m ) ) {
-		if ( ! current_user_can( 'edit_comment', (int) $m[1] ) ) {
-			return false;
-		}
-	} elseif ( ! wp_can_access_presence_room( wp_presence_admin_room() ) ) {
-		return false;
+		$can_access = current_user_can( 'edit_comment', (int) $m[1] );
+	} else {
+		$can_access = wp_can_access_presence_room( wp_presence_admin_room() );
 	}
 
-	return true;
+	/**
+	 * Filters whether the current user can read a screen key's revision and mark it stale.
+	 *
+	 * Runs for every key, core screens included, so return `$can_access` unchanged for keys that aren't yours.
+	 *
+	 * @since 0.22.0
+	 *
+	 * @param bool   $can_access Whether the user has access. A custom key defaults to anyone who can edit any post type.
+	 * @param string $screen_key Normalized screen key.
+	 */
+	return (bool) apply_filters( 'wp_presence_current_user_can_access_screen', $can_access, $screen_key );
 }
 
 /**

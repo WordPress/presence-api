@@ -29,7 +29,7 @@ jobs:
       releases: ${{ toJSON(steps.release.outputs) }}
     steps:
       # Opens the release PR as github-actions[bot], which needs the repo setting "Allow GitHub Actions to create and approve pull requests".
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         id: release
 
   # release-please only updates the manifest and CHANGELOG. Every place
