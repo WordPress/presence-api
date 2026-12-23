@@ -1,9 +1,9 @@
 === Presence API ===
-Contributors: joefusco, intenzi, ashishjii, iamchitti, iqbal1hossain, wp24horas, aldorza, bejignesh, stfulldev, obenland, moriikuri, ishitaj34, theaminuldev, muneebashraf, mindctrl, zahidui, mitgiselle, jaredrethman, jooahmed, noruzzaman, huzaifaalmesbah, rejaulalomkhan, bosskhj, hmbashar, devmuhib, khushalsains
+Contributors: joefusco, intenzi, ashishjii, iamchitti, iqbal1hossain, wp24horas, aldorza, bejignesh, stfulldev, obenland, moriikuri, ishitaj34, theaminuldev, muneebashraf, mindctrl, zahidui, mitgiselle, jaredrethman, jooahmed, noruzzaman, huzaifaalmesbah, rejaulalomkhan, bosskhj, hmbashar, devmuhib, khushalsains, aouwal
 Tags: presence, awareness, heartbeat, real-time
 Requires at least: 7.0
 Tested up to: 7.2
-Stable tag: 0.21.0
+Stable tag: 0.22.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -79,6 +79,11 @@ For code, the `wp_presence_recording_enabled` and `wp_presence_network_recording
 
 Only the most recent releases are listed here. For the full history, see https://github.com/WordPress/presence-api/blob/main/CHANGELOG.md
 
+= 0.22.0 =
+* Let a plugin decide who may read or mark its own screen key ([#1019](https://github.com/WordPress/presence-api/issues/1019)).
+* Keep the stale-screen notice's dismiss button off Reload on WooCommerce screens ([#1004](https://github.com/WordPress/presence-api/issues/1004)).
+* Reset presence hook state when room changes ([#1020](https://github.com/WordPress/presence-api/issues/1020)).
+
 = 0.21.0 =
 * Let an agent read who is in a room through two abilities ([#985](https://github.com/WordPress/presence-api/issues/985)).
 
@@ -94,7 +99,3 @@ Only the most recent releases are listed here. For the full history, see https:/
 * Add wp_presence_admin_state() so a relay can write the rows Heartbeat writes ([#924](https://github.com/WordPress/presence-api/issues/924)).
 * Fire `wp_presence_room_changed` when an edited post's title or status changes ([#915](https://github.com/WordPress/presence-api/issues/915)).
 * Keep the admin bar's presence menu current while it is open ([#914](https://github.com/WordPress/presence-api/issues/914)).
-
-= 0.19.0 =
-* Add a presence-api.keepalive filter so a push transport can hold a tab's rows ([#904](https://github.com/WordPress/presence-api/issues/904)).
-* Add a presence-api.roomChanged action that refreshes presence now ([#903](https://github.com/WordPress/presence-api/issues/903)).
