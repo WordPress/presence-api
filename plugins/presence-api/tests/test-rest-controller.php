@@ -1034,4 +1034,30 @@ class WP_Test_Presence_REST_Controller extends WP_Presence_UnitTestCase {
 
 		$this->assertTrue( $controller->bump_screen_revision_permissions_check( $request ) );
 	}
+
+	/**
+	 * A plugin decides who may mark its own screen key stale.
+	 *
+	 * @covers WP_REST_Presence_Controller::bump_screen_revision_permissions_check
+	 * @covers ::wp_presence_current_user_can_access_screen
+	 */
+	public function test_a_plugin_can_refuse_to_let_its_screen_be_marked_stale() {
+		wp_set_current_user( self::$editor_id );
+
+		$request = new WP_REST_Request( 'POST', '/wp-presence/v1/presence/screen-revisions/stale' );
+		$request->set_param( 'screen_key', 'my-plugin/report/1' );
+
+		$this->assertSame( 200, rest_get_server()->dispatch( $request )->get_status() );
+
+		add_filter(
+			'wp_presence_current_user_can_access_screen',
+			static function ( $can_access, $screen_key ) {
+				return 'my-plugin/report/1' === $screen_key ? false : $can_access;
+			},
+			10,
+			2
+		);
+
+		$this->assertSame( 403, rest_get_server()->dispatch( $request )->get_status() );
+	}
 }

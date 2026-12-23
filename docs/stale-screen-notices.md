@@ -41,7 +41,7 @@ Classic screens that save with a form post and redirect move their revision on s
 wp.presence.markScreenStale( 'options/my-plugin-settings' );
 ```
 
-Your own saves never show you a notice, and Dismiss hides it until the next revision. Each key is checked against that screen's own capability, such as `manage_options` for Settings.
+Your own saves never show you a notice, and Dismiss hides it until the next revision. Each key is checked against that screen's own capability, such as `manage_options` for Settings. A custom key is open to anyone who can edit any post type unless the `wp_presence_current_user_can_access_screen` filter says otherwise.
 
 <sub>Source: [`screen-revisions.php`](https://github.com/WordPress/presence-api/blob/main/plugins/presence-api/includes/screen-revisions.php) · [`stale-screen.js`](https://github.com/WordPress/presence-api/blob/main/plugins/presence-api/assets/js/stale-screen.js)</sub>
 
