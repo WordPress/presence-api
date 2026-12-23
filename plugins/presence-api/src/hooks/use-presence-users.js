@@ -10,6 +10,15 @@ import { useSelect } from '@wordpress/data';
 import { isHeartbeatAvailable } from '../utils/heartbeat-events';
 import { subscribeToPresencePolling } from '../utils/presence-poll-coordinator';
 
+const EMPTY_USERS = [];
+
+const EMPTY_STATE = {
+	room: null,
+	users: EMPTY_USERS,
+	isLoading: false,
+	error: null,
+};
+
 /**
  * Subscribes to WordPress Heartbeat to poll for presence room occupants.
  *
@@ -38,9 +47,7 @@ export default function usePresenceUsers( room, options = {} ) {
 	const { includeSelf = false, fields = 'user_id,display_name,avatar_url' } =
 		options;
 
-	const [ users, setUsers ] = useState( [] );
-	const [ isLoading, setIsLoading ] = useState( true );
-	const [ error, setError ] = useState( null );
+	const [ result, setResult ] = useState( EMPTY_STATE );
 
 	const currentUserId = useSelect(
 		( select ) => select( 'core' ).getCurrentUser()?.id,
@@ -49,40 +56,53 @@ export default function usePresenceUsers( room, options = {} ) {
 
 	useEffect( () => {
 		if ( ! room ) {
-			setUsers( [] );
-			setIsLoading( false );
-			setError( null );
+			setResult( EMPTY_STATE );
 			return;
 		}
 
 		if ( ! isHeartbeatAvailable() ) {
-			setIsLoading( false );
+			setResult( {
+				room,
+				users: EMPTY_USERS,
+				isLoading: false,
+				error: null,
+			} );
 			return;
 		}
 
-		let isInitialFetch = true;
+		setResult( ( previous ) =>
+			previous.room === room
+				? previous
+				: { room, users: EMPTY_USERS, isLoading: true, error: null }
+		);
+
+		let cancelled = false;
 
 		const unsubscribe = subscribeToPresencePolling(
 			room,
 			fields,
 			( { entries, error: fetchError } ) => {
+				if ( cancelled ) {
+					return;
+				}
+
 				if ( fetchError ) {
-					setUsers( [] );
-					setError( fetchError );
-					if ( isInitialFetch ) {
-						setIsLoading( false );
-						isInitialFetch = false;
-					}
+					setResult( {
+						room,
+						users: EMPTY_USERS,
+						isLoading: false,
+						error: fetchError,
+					} );
 					return;
 				}
 
 				if ( ! Array.isArray( entries ) ) {
-					setUsers( [] );
-					setError( null );
-					if ( isInitialFetch ) {
-						setIsLoading( false );
-						isInitialFetch = false;
-					}
+					setResult( {
+						room,
+						users: EMPTY_USERS,
+						isLoading: false,
+						error: null,
+					} );
 					return;
 				}
 
@@ -108,22 +128,43 @@ export default function usePresenceUsers( room, options = {} ) {
 					} );
 				}
 
-				setUsers( presentUsers );
-				setError( null );
-				if ( isInitialFetch ) {
-					setIsLoading( false );
-					isInitialFetch = false;
-				}
+				setResult( {
+					room,
+					users: presentUsers,
+					isLoading: false,
+					error: null,
+				} );
 			}
 		);
 
-		return unsubscribe;
+		return () => {
+			cancelled = true;
+			unsubscribe();
+		};
 	}, [ room, currentUserId, includeSelf, fields ] );
 
+	if ( ! room ) {
+		return {
+			isPresent: false,
+			isLoading: false,
+			users: EMPTY_USERS,
+			error: null,
+		};
+	}
+
+	if ( result.room !== room ) {
+		return {
+			isPresent: false,
+			isLoading: true,
+			users: EMPTY_USERS,
+			error: null,
+		};
+	}
+
 	return {
-		isPresent: users.length > 0,
-		isLoading,
-		users,
-		error,
+		isPresent: result.users.length > 0,
+		isLoading: result.isLoading,
+		users: result.users,
+		error: result.error,
 	};
 }
