@@ -52,7 +52,7 @@ jobs:
           VERSION="$(node -p "require('playwright/package.json').version")"
           IMAGE="${ImageOS:-unknown}-${ImageVersion:-unknown}"
           # Broadest first, so each restore fallback is a prefix of the key.
-          ANY="films-apt--os-${RUNNER_OS}--arch-${RUNNER_ARCH}--"
+          ANY="playwright-apt--os-${RUNNER_OS}--arch-${RUNNER_ARCH}--"
           {
             echo "ANY_PREFIX=${ANY}"
             echo "BROWSER_PREFIX=${ANY}browsers-${BROWSER}--"
