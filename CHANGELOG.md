@@ -1,5 +1,46 @@
 # Changelog
 
+## [0.22.0](https://github.com/WordPress/presence-api/compare/v0.21.0...v0.22.0) (2026-12-23)
+
+
+### Features
+
+* let a plugin decide who may read or mark its own screen key ([#1019](https://github.com/WordPress/presence-api/issues/1019)) ([22db59f](https://github.com/WordPress/presence-api/commit/22db59fb0179c39533a70edf117950dc853d23a3))
+
+
+### Bug Fixes
+
+* keep the stale-screen notice's dismiss button off Reload on WooCommerce screens ([#1004](https://github.com/WordPress/presence-api/issues/1004)) ([0770b35](https://github.com/WordPress/presence-api/commit/0770b35d6c014dee9fc58fad02509bc882cc6fa2))
+* reset presence hook state when room changes ([#1020](https://github.com/WordPress/presence-api/issues/1020)) ([eed8112](https://github.com/WordPress/presence-api/commit/eed8112dc332b90fb5c4b98dd2c14313d1b0c2d0))
+
+
+### Dependencies
+
+* **deps-dev:** bump @playwright/test from 1.65.0 to 1.65.2 ([#999](https://github.com/WordPress/presence-api/issues/999)) ([1c64048](https://github.com/WordPress/presence-api/commit/1c64048946f327562124644032a1d3d207e3ddfb))
+* **deps-dev:** bump @playwright/test from 1.65.2 to 1.66.0 ([#1025](https://github.com/WordPress/presence-api/issues/1025)) ([da64738](https://github.com/WordPress/presence-api/commit/da64738221888ef83170766bb2cc5f6092686777))
+* **deps-dev:** bump @wordpress/env from 12.2.0 to 12.3.0 ([#1014](https://github.com/WordPress/presence-api/issues/1014)) ([9695877](https://github.com/WordPress/presence-api/commit/969587796a3655ae7807d2e90778d5e3b5fbb942))
+* **deps-dev:** bump @wordpress/env from 12.3.0 to 12.4.1 ([#1028](https://github.com/WordPress/presence-api/issues/1028)) ([2506ba4](https://github.com/WordPress/presence-api/commit/2506ba4630e22d4de688bb3b560231a71c4d1727))
+* **deps-dev:** bump @wordpress/eslint-plugin from 28.2.0 to 29.0.0 ([#1017](https://github.com/WordPress/presence-api/issues/1017)) ([1bd8e24](https://github.com/WordPress/presence-api/commit/1bd8e24d1fb63fc86b6eacc0f6f8fce0226db986))
+* **deps-dev:** bump @wordpress/scripts from 37.1.0 to 37.2.0 ([#1000](https://github.com/WordPress/presence-api/issues/1000)) ([c9301f6](https://github.com/WordPress/presence-api/commit/c9301f6de7ec4ef52928f69a079b33b38971455a))
+* **deps-dev:** bump @wordpress/theme from 4.0.0 to 5.1.0 ([#997](https://github.com/WordPress/presence-api/issues/997)) ([ab58d2f](https://github.com/WordPress/presence-api/commit/ab58d2f8f5d57e86ed66fd4485e95dfb9510282c))
+* **deps-dev:** bump globals from 17.14.0 to 17.15.0 ([#1001](https://github.com/WordPress/presence-api/issues/1001)) ([a2655d1](https://github.com/WordPress/presence-api/commit/a2655d1d70f5be9f74b845facef4de1c512cf854))
+* **deps-dev:** bump html-validate from 11.22.1 to 11.27.0 ([#1018](https://github.com/WordPress/presence-api/issues/1018)) ([89e0fec](https://github.com/WordPress/presence-api/commit/89e0fec03d779212e7d454eeffb1bcc4309cd2ad))
+* **deps-dev:** bump html-validate from 11.27.0 to 11.29.0 ([#1023](https://github.com/WordPress/presence-api/issues/1023)) ([04f05d9](https://github.com/WordPress/presence-api/commit/04f05d93ee9c4a0966e2e8cd03be40bae0cd3964))
+* **deps-dev:** bump mermaid from 12.3.0 to 12.4.1 ([#1012](https://github.com/WordPress/presence-api/issues/1012)) ([97539be](https://github.com/WordPress/presence-api/commit/97539beca7427f0692bf80f137ca2edaa60275d4))
+* **deps-dev:** bump vite from 8.3.8 to 8.4.1 ([#1002](https://github.com/WordPress/presence-api/issues/1002)) ([aec914f](https://github.com/WordPress/presence-api/commit/aec914f574c29d4911271679142a7236d7f3a9b5))
+* **deps-dev:** bump vite from 8.4.1 to 8.4.2 ([#1016](https://github.com/WordPress/presence-api/issues/1016)) ([d82a282](https://github.com/WordPress/presence-api/commit/d82a2821e64851d7c144bd8f55f7357a155f52a7))
+* **deps-dev:** bump vite from 8.4.2 to 8.4.4 ([#1022](https://github.com/WordPress/presence-api/issues/1022)) ([3e1c97d](https://github.com/WordPress/presence-api/commit/3e1c97d7152fc08d29fc43e06e2540e8d6065d2b))
+* **deps-dev:** update phpstan/phpstan requirement from 2.3.7 to 2.4.0 ([#1011](https://github.com/WordPress/presence-api/issues/1011)) ([1920767](https://github.com/WordPress/presence-api/commit/1920767a78bda04a983dcd03ae69e04ba17a7255))
+* **deps-dev:** update WP-CLI from 2.12 to 3.0 ([#988](https://github.com/WordPress/presence-api/issues/988)) ([dca0d9b](https://github.com/WordPress/presence-api/commit/dca0d9b8f19b6cf9fa81fe148aa6343649122deb))
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#998](https://github.com/WordPress/presence-api/issues/998)) ([33177b8](https://github.com/WordPress/presence-api/commit/33177b84ad296eb312073cd901667e65a916033a))
+* **deps:** bump actions/upload-pages-artifact from 5.0.0 to 5.0.1 ([#1027](https://github.com/WordPress/presence-api/issues/1027)) ([0486425](https://github.com/WordPress/presence-api/commit/048642517e99c60052b7fb14bf291165ba64d382))
+* **deps:** bump astral-sh/setup-uv from 10.4.0 to 10.4.2 ([#995](https://github.com/WordPress/presence-api/issues/995)) ([79229cd](https://github.com/WordPress/presence-api/commit/79229cded3776efd8f2b730512f789ceabbe4128))
+* **deps:** bump crate-ci/typos from 1.52.2 to 1.53.0 ([#996](https://github.com/WordPress/presence-api/issues/996)) ([be2b0b9](https://github.com/WordPress/presence-api/commit/be2b0b9e8821ef4139aeed5f57d2d5d53effa5d3))
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.1 ([#1015](https://github.com/WordPress/presence-api/issues/1015)) ([821b9d7](https://github.com/WordPress/presence-api/commit/821b9d787ea693b7b024ce604dc2c2266c282bec))
+* **deps:** bump googleapis/release-please-action from 5.0.1 to 5.0.3 ([#1026](https://github.com/WordPress/presence-api/issues/1026)) ([9a6becb](https://github.com/WordPress/presence-api/commit/9a6becbe6bd5db70a93a11f9d152925a4377a34b))
+* **deps:** bump the codeql-action group with 3 updates ([#1013](https://github.com/WordPress/presence-api/issues/1013)) ([f35e6ee](https://github.com/WordPress/presence-api/commit/f35e6eee9191aa1fd860c7d79c94ecd57d7332e0))
+* **deps:** bump the codeql-action group with 3 updates ([#1024](https://github.com/WordPress/presence-api/issues/1024)) ([905073c](https://github.com/WordPress/presence-api/commit/905073cd4225a6b14397e0bb66fe144f2d339728))
+
 ## [0.21.0](https://github.com/WordPress/presence-api/compare/v0.20.2...v0.21.0) (2026-12-04)
 
 
