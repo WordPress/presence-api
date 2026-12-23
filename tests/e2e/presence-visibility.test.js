@@ -238,7 +238,7 @@ test.describe( 'Presence Visibility @firefox @webkit', () => {
 				'a:has-text("Take over")'
 			);
 			await Promise.all( [
-				userB.page.waitForLoadState( 'load' ),
+				userB.page.waitForEvent( 'load' ),
 				takeOverButton.click(),
 			] );
 
