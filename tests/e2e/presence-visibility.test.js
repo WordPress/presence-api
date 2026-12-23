@@ -237,8 +237,9 @@ test.describe( 'Presence Visibility @firefox @webkit', () => {
 			const takeOverButton = userB.page.locator(
 				'a:has-text("Take over")'
 			);
+			// waitForLoadState() would resolve at once on the page Take over is leaving.
 			await Promise.all( [
-				userB.page.waitForLoadState( 'load' ),
+				userB.page.waitForEvent( 'load' ),
 				takeOverButton.click(),
 			] );
 
