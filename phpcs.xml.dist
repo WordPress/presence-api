@@ -14,10 +14,12 @@
 	<file>plugins/presence-api/uninstall.php</file>
 	<file>plugins/presence-scenes/</file>
 	<file>plugins/presence-debugger/</file>
+	<file>plugins/presence-woo-orders/</file>
 
 	<!-- Exclude test and demo files from coding standards. -->
 	<exclude-pattern>plugins/presence-scenes/tests/</exclude-pattern>
 	<exclude-pattern>plugins/presence-debugger/tests/</exclude-pattern>
+	<exclude-pattern>plugins/presence-woo-orders/tests/</exclude-pattern>
 	<exclude-pattern>plugins/presence-api/tests/stubs/</exclude-pattern>
 	<exclude-pattern>^tests/</exclude-pattern>
 	<exclude-pattern>vendor/</exclude-pattern>
@@ -76,11 +78,12 @@
 		<exclude-pattern>plugins/presence-api/tests/*</exclude-pattern>
 	</rule>
 
-	<!-- Meta capability mapped in wp_presence_map_meta_cap(). -->
+	<!-- Meta capability mapped in wp_presence_map_meta_cap(), and WooCommerce's for editing orders. -->
 	<rule ref="WordPress.WP.Capabilities">
 		<properties>
 			<property name="custom_capabilities" type="array">
 				<element value="view_presence_location"/>
+				<element value="edit_shop_orders"/>
 			</property>
 		</properties>
 	</rule>
@@ -95,6 +98,7 @@
 			<property name="text_domain" type="array">
 				<element value="presence-api"/>
 				<element value="presence-scenes"/>
+				<element value="presence-woo-orders"/>
 			</property>
 		</properties>
 	</rule>
