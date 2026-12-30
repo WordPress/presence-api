@@ -28,7 +28,7 @@
 		"@wordpress/env": "^12.4.1",
 		"@wordpress/eslint-plugin": "^29.0.0",
 		"@wordpress/scripts": "^37.2.0",
-		"@wordpress/theme": "^5.1.0",
+		"@wordpress/theme": "^5.2.1",
 		"github-slugger": "^2.0.0",
 		"globals": "^17.15.0",
 		"html-validate": "^11.29.0",
