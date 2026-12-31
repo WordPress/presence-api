@@ -498,6 +498,27 @@ class WP_Test_Presence_Features extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * The stale-screen route is registered only while the notice is switched on.
+	 *
+	 * @covers ::wp_presence_feature_enabled
+	 * @covers ::wp_presence_register_rest_routes
+	 * @covers WP_REST_Presence_Controller::register_routes
+	 */
+	public function test_the_stale_screen_switched_off_leaves_its_route_unregistered() {
+		foreach ( array( false, true ) as $enabled ) {
+			$this->register_hooks_with_stale_screen( $enabled );
+
+			// A fresh server fires rest_api_init inside this test, not an earlier one.
+			$GLOBALS['wp_rest_server'] = null;
+			$routes                    = rest_get_server()->get_routes();
+			$GLOBALS['wp_rest_server'] = null;
+
+			$this->assertArrayHasKey( '/wp-presence/v1/presence', $routes, 'The rest of the API stays registered.' );
+			$this->assertSame( $enabled, isset( $routes['/wp-presence/v1/presence/screen-revisions/stale'] ) );
+		}
+	}
+
+	/**
 	 * With its hooks gone, the admin bar renders without the presence node.
 	 *
 	 * @covers ::wp_presence_feature_enabled
