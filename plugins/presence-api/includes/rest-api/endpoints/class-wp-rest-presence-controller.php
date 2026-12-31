@@ -177,35 +177,38 @@ if ( ! class_exists( 'WP_REST_Presence_Controller' ) ) {
 				)
 			);
 
-			register_rest_route(
-				$this->namespace,
-				'/' . $this->rest_base . '/screen-revisions/stale',
-				array(
+			// The route goes with the stale-screen notice, so a site that switched it off stores nothing.
+			if ( wp_presence_feature_enabled( 'stale-screen' ) ) {
+				register_rest_route(
+					$this->namespace,
+					'/' . $this->rest_base . '/screen-revisions/stale',
 					array(
-						'methods'             => WP_REST_Server::CREATABLE,
-						'callback'            => array( $this, 'bump_screen_revision' ),
-						'permission_callback' => array( $this, 'bump_screen_revision_permissions_check' ),
-						'args'                => array(
-							'screen_key' => array(
-								'required'          => true,
-								'type'              => 'string',
-								'maxLength'         => WP_PRESENCE_SCREEN_KEY_LIMIT,
-								'sanitize_callback' => 'sanitize_text_field',
-								// A custom validate_callback replaces the default one, so run
-								// the schema check first or maxLength above is never applied.
-								'validate_callback' => static function ( $value, $request, $param ) {
-									$valid = rest_validate_request_arg( $value, $request, $param );
-									if ( is_wp_error( $valid ) ) {
-										return $valid;
-									}
+						array(
+							'methods'             => WP_REST_Server::CREATABLE,
+							'callback'            => array( $this, 'bump_screen_revision' ),
+							'permission_callback' => array( $this, 'bump_screen_revision_permissions_check' ),
+							'args'                => array(
+								'screen_key' => array(
+									'required'          => true,
+									'type'              => 'string',
+									'maxLength'         => WP_PRESENCE_SCREEN_KEY_LIMIT,
+									'sanitize_callback' => 'sanitize_text_field',
+									// A custom validate_callback replaces the default one, so run
+									// the schema check first or maxLength above is never applied.
+									'validate_callback' => static function ( $value, $request, $param ) {
+										$valid = rest_validate_request_arg( $value, $request, $param );
+										if ( is_wp_error( $valid ) ) {
+											return $valid;
+										}
 
-									return (bool) preg_match( '#^[a-z0-9/_-]+$#', $value );
-								},
+										return (bool) preg_match( '#^[a-z0-9/_-]+$#', $value );
+									},
+								),
 							),
 						),
-					),
-				)
-			);
+					)
+				);
+			}
 		}
 
 		/**
