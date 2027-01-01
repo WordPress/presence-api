@@ -196,12 +196,22 @@ test.describe( 'Presence Stale-Screen Tab Coalescing @firefox @webkit', () => {
 			`wp_set_current_user( ${ otherUserId } ); wp_update_post( array( 'ID' => ${ post.id }, 'post_content' => get_post_field( 'post_content', ${ post.id } ) ) );`
 		);
 
-		await Promise.all( [
-			expect(
-				sibling.locator( '.wp-presence-stale-notice' )
-			).toBeVisible( { timeout: 8000 } ),
-			page.evaluate( () => wp.heartbeat.connectNow() ),
-		] );
+		// Core ignores connectNow() while a tick is in flight, so keep asking until the sibling sees the relayed banner.
+		await expect
+			.poll(
+				async () => {
+					await page.evaluate( () => wp.heartbeat.connectNow() );
+					return sibling
+						.locator( '.wp-presence-stale-notice' )
+						.isVisible();
+				},
+				{
+					timeout: 8000,
+					message:
+						"Sibling never received the leader's stale-screen banner.",
+				}
+			)
+			.toBe( true );
 
 		await sibling.close();
 	} );
