@@ -258,4 +258,30 @@ class WP_Test_Presence_Post_List extends WP_Presence_UnitTestCase {
 
 		unregister_post_type( 'no_presence' );
 	}
+
+	/**
+	 * @covers ::wp_presence_editors_column_heartbeat_received
+	 */
+	public function test_heartbeat_respects_room_access_filter() {
+		wp_set_current_user( self::$editor_id );
+		$post_id = self::factory()->post->create();
+		$room    = wp_presence_post_room( $post_id );
+		wp_set_presence( $room, 'editor-1', array(), array( 'user_id' => self::$editor_id ) );
+
+		add_filter(
+			'wp_can_access_presence_room',
+			static function ( $can_access, $checked_room ) use ( $room ) {
+				return $checked_room === $room ? false : $can_access;
+			},
+			10,
+			2
+		);
+
+		$response = wp_presence_editors_column_heartbeat_received(
+			array(),
+			array( 'wp-check-locked-posts' => array( 'post-' . $post_id ) )
+		);
+
+		$this->assertSame( array(), $response );
+	}
 }

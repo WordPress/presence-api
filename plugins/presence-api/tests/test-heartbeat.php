@@ -799,6 +799,33 @@ class WP_Test_Presence_Heartbeat extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * @covers ::wp_presence_editor_heartbeat_received
+	 */
+	public function test_editor_heartbeat_respects_room_access_filter() {
+		$post_id = self::factory()->post->create();
+		$room    = wp_presence_post_room( $post_id );
+		wp_set_current_user( self::$editor_id );
+
+		add_filter(
+			'wp_can_access_presence_room',
+			static function ( $can_access, $checked_room, $user_id ) use ( $room ) {
+				return $checked_room === $room && self::$editor_id === $user_id ? false : $can_access;
+			},
+			10,
+			3
+		);
+
+		$response = wp_presence_editor_heartbeat_received(
+			array(),
+			array( 'presence-editor-ping' => array( 'post_id' => $post_id ) ),
+			'post'
+		);
+
+		$this->assertArrayNotHasKey( 'presence-heartbeat-collaborators', $response );
+		$this->assertSame( array(), wp_get_presence( $room ) );
+	}
+
+	/**
 	 * The admin heartbeat handler is a different write path (admin/online,
 	 * not a post room), so it has no editor count of its own to report.
 	 *
