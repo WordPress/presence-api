@@ -191,9 +191,9 @@ test.describe( 'Presence Stale-Screen Tab Coalescing @firefox @webkit', () => {
 		const otherUserId = execOutput(
 			`npx wp-env run cli wp user get ${ testUsers[ 0 ].username } --field=ID`
 		);
-		// Each `wp eval` call is its own process — no need to restore the user.
+		// Gutenberg autosave writes `_edit_last` for the viewing admin, so the foreign save has to set it or the new revision is treated as our own.
 		wpEval(
-			`wp_set_current_user( ${ otherUserId } ); wp_update_post( array( 'ID' => ${ post.id }, 'post_content' => get_post_field( 'post_content', ${ post.id } ) ) );`
+			`wp_update_post( array( 'ID' => ${ post.id }, 'post_content' => get_post_field( 'post_content', ${ post.id } ) ) ); update_post_meta( ${ post.id }, '_edit_last', ${ otherUserId } );`
 		);
 
 		await Promise.all( [

@@ -366,6 +366,18 @@ describe( 'live surfaces', () => {
 		);
 	} );
 
+	it( 'ticks when the tab takes the lead, including the first lead after a reload', () => {
+		loadPing();
+		const connectNow = vi.spyOn( global.wp.heartbeat, 'connectNow' );
+
+		coordinatorOptions.onLeader( false );
+		expect( connectNow ).toHaveBeenCalledTimes( 1 );
+
+		// Core sent nothing, so the lead came while a request was in flight.
+		trigger( 'heartbeat-tick', {} );
+		expect( connectNow ).toHaveBeenCalledTimes( 2 );
+	} );
+
 	it( 'ticks on roomChanged, and again once a request already in flight answers', () => {
 		const hooks = loadPing();
 		const connectNow = vi.spyOn( global.wp.heartbeat, 'connectNow' );

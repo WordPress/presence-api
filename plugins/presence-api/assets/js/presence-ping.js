@@ -109,6 +109,9 @@
 	// True while the leader's answer replays, which the tick handler reads to keep each tab's own surface answers.
 	let replaying = false;
 
+	// Set when a tick is asked for while Heartbeat is already in flight, so the answer can send another.
+	let roomChangedSinceSend = false;
+
 	const tabCoordinator = window.wpPresenceCreateTabCoordinator(
 		pingContextKey,
 		{
@@ -120,6 +123,11 @@
 				} finally {
 					replaying = false;
 				}
+			},
+			// The first lead on a reload can arrive after tickNow() already sent without a ping, so taking the lead ticks again.
+			onLeader() {
+				roomChangedSinceSend = true;
+				tickNow();
 			},
 		}
 	);
@@ -651,8 +659,6 @@
 			tickNow();
 		}
 	} );
-
-	let roomChangedSinceSend = false;
 
 	/**
 	 * Fire `presence-api.roomChanged` to refresh presence now instead of on the next Heartbeat tick, such as when a push transport hears a room change.
