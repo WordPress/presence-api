@@ -302,6 +302,16 @@ Fires after a client's presence row is written to a room.
 
 <sub>Action · since 0.15.0 · [`presence.php`](https://github.com/WordPress/presence-api/blob/main/plugins/presence-api/includes/presence.php)</sub>
 
+### `wp_can_access_presence_room`
+
+Filters whether a user can access a presence room.
+
+- `$can_access` (`bool`): Whether the user can access the room.
+- `$room` (`string`): The room identifier.
+- `$user_id` (`int`): The user ID.
+
+<sub>Filter · since 0.23.0 · [`presence.php`](https://github.com/WordPress/presence-api/blob/main/plugins/presence-api/includes/presence.php)</sub>
+
 ### `wp_check_post_lock_window`
 
 This filter is documented in wp-admin/includes/ajax-actions.php */
