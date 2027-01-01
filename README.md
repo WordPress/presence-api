@@ -474,7 +474,7 @@ add_action( 'wp_presence_debugger_menu', function( $wp_admin_bar ) {
 ```
 
 #### `wp_presence_admin_room_changed`
-Fires after a write changes at least one row in the `admin/online` room, and whenever `wp_remove_user_presence()` deletes rows. Multisite uses it to refresh the network summary.
+Fires after a write changes at least one row in the `admin/online` room, including when `wp_remove_user_presence()` removes one there. For every removal of a user's rows, use `removed_user_presence`. Multisite uses it to refresh the network summary.
 ```php
 add_action( 'wp_presence_admin_room_changed', function() {
     // Refresh a cached headcount.
