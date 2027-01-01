@@ -692,6 +692,46 @@ class WP_Test_Presence_Functions extends WP_Presence_UnitTestCase {
 	}
 
 	/**
+	 * @covers ::wp_can_access_presence_room
+	 */
+	public function test_wp_can_access_presence_room_filter_overrides_access() {
+		$seen = null;
+		add_filter(
+			'wp_can_access_presence_room',
+			static function ( $can_access, $room, $user_id ) use ( &$seen ) {
+				$seen = array( $can_access, $room, $user_id );
+				return 'admin/online' === $room ? user_can( $user_id, 'manage_options' ) : $can_access;
+			},
+			10,
+			3
+		);
+
+		$this->assertFalse( wp_can_access_presence_room( 'admin/online', self::$editor_id ) );
+		$this->assertSame( array( true, 'admin/online', self::$editor_id ), $seen );
+		$this->assertTrue( wp_can_access_presence_room( 'test/room', self::$editor_id ) );
+
+		$admin_id = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->assertTrue( wp_can_access_presence_room( 'admin/online', $admin_id ) );
+	}
+
+	/**
+	 * @covers ::wp_can_access_presence_room
+	 */
+	public function test_wp_can_access_presence_room_filter_can_grant_access() {
+		add_filter(
+			'wp_can_access_presence_room',
+			static function ( $can_access, $room ) {
+				return 'test/room' === $room ? true : $can_access;
+			},
+			10,
+			2
+		);
+
+		$this->assertTrue( wp_can_access_presence_room( 'test/room', self::$subscriber_id ) );
+		$this->assertFalse( wp_can_access_presence_room( 'admin/online', self::$subscriber_id ) );
+	}
+
+	/**
 	 * @covers ::wp_delete_expired_presence_data
 	 */
 	public function test_cleanup_removes_expired_entries() {

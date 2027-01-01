@@ -192,9 +192,9 @@ function wp_presence_editors_column_heartbeat_received( $response, $data ) {
 	$cells   = array();
 
 	foreach ( $post_ids as $post_id ) {
-		$post = get_post( $post_id );
+		$room = wp_presence_post_room( $post_id );
 
-		if ( $post && post_type_supports( $post->post_type, 'presence' ) && current_user_can( 'edit_post', $post_id ) ) {
+		if ( $room && wp_can_access_presence_room( $room ) ) {
 			$cells[ 'post-' . $post_id ] = wp_presence_editors_stack( $editors[ $post_id ] ?? array() );
 		}
 	}

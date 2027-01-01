@@ -1634,19 +1634,32 @@ if ( ! function_exists( 'wp_can_access_presence_room' ) ) {
 			return false;
 		}
 
-		$parsed = wp_presence_parse_room( $room );
+		$can_access = false;
+		$parsed     = wp_presence_parse_room( $room );
 		if ( $parsed ) {
-			return get_post_type( $parsed['post_id'] ) === $parsed['post_type'] && user_can( $user_id, 'edit_post', $parsed['post_id'] );
-		}
-
-		// Any post type shown in the admin will do, so a role that edits only pages or a custom post type is included.
-		foreach ( get_post_types( array( 'show_ui' => true ), 'objects' ) as $post_type ) {
-			if ( user_can( $user_id, $post_type->cap->edit_posts ) ) {
-				return true;
+			$can_access = get_post_type( $parsed['post_id'] ) === $parsed['post_type'] && user_can( $user_id, 'edit_post', $parsed['post_id'] );
+		} else {
+			// Any post type shown in the admin will do, so a role that edits only pages or a custom post type is included.
+			foreach ( get_post_types( array( 'show_ui' => true ), 'objects' ) as $post_type ) {
+				if ( user_can( $user_id, $post_type->cap->edit_posts ) ) {
+					$can_access = true;
+					break;
+				}
 			}
 		}
 
-		return false;
+		/**
+		 * Filters whether a user can access a presence room.
+		 *
+		 * Runs for every room, so return `$can_access` unchanged for rooms you do not decide.
+		 *
+		 * @since 0.23.0
+		 *
+		 * @param bool   $can_access Whether the user can access the room.
+		 * @param string $room       The room identifier.
+		 * @param int    $user_id    The user ID.
+		 */
+		return (bool) apply_filters( 'wp_can_access_presence_room', $can_access, $room, $user_id );
 	}
 }
 

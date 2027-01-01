@@ -536,14 +536,9 @@ if ( ! function_exists( 'wp_presence_editor_heartbeat_received' ) ) {
 
 		$post_id = absint( $data['presence-editor-ping']['post_id'] );
 		$user_id = get_current_user_id();
+		$room    = wp_presence_post_room( $post_id );
 
-		if ( ! $user_id || ! current_user_can( 'edit_post', $post_id ) ) {
-			return $response;
-		}
-
-		$room = wp_presence_post_room( $post_id );
-
-		if ( ! $room ) {
+		if ( ! $user_id || ! $room || ! wp_can_access_presence_room( $room, $user_id ) ) {
 			return $response;
 		}
 
